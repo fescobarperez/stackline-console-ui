@@ -750,7 +750,9 @@
       "range": "Whole number between {{a}} and {{b}}",
       "whatsapp": "Number with country code, digits only (e.g. 50212345678)",
       "categories": "Choose at least one category",
-      "maxCategories": "Up to {{n}} categories"
+      "maxCategories": "Up to {{n}} categories",
+      "wordLong": "“{{w}}”: up to {{n}} characters",
+      "maxWords": "Up to {{n}} phrases"
     },
     "new": "New planner",
     "editTitle": "Edit {{name}}",
@@ -772,6 +774,10 @@
     "retentionHint": "Since the visitor’s last activity.",
     "whatsapp": "Advisor WhatsApp",
     "whatsappHint": "With country code. The “Contact an advisor” button opens this WhatsApp with the design written out. Empty: no button.",
+    "chatCatalog": "Show the catalog in the chat",
+    "chatCatalogHint": "When planning by chat or from an image, the catalog shows up filtered when the visitor sends a question about what options you have or names a product, and closes by itself when it is no longer needed.",
+    "catalogWords": "Phrases that open it on send",
+    "catalogWordsHint": "One per line. If the message the visitor sends has one, the catalog opens filtered by the rest of what they wrote. Tino also opens it if it has the planificador.catalogo tool.",
     "rendersHint": "Renders come from the agent playbook (example images: on/off and how many) and its image model.",
     "titleHint": "Block heading. Empty: “Project planner”.",
     "lang": "Language",

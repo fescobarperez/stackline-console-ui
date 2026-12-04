@@ -750,7 +750,9 @@
       "range": "Entero entre {{a}} y {{b}}",
       "whatsapp": "Número con código de país, solo dígitos (p. ej. 50212345678)",
       "categories": "Elige al menos una categoría",
-      "maxCategories": "Máximo {{n}} categorías"
+      "maxCategories": "Máximo {{n}} categorías",
+      "wordLong": "«{{w}}»: máximo {{n}} caracteres",
+      "maxWords": "Máximo {{n}} frases"
     },
     "new": "Nuevo planificador",
     "editTitle": "Editar {{name}}",
@@ -772,6 +774,10 @@
     "retentionHint": "Desde la última actividad del visitante.",
     "whatsapp": "WhatsApp del asesor",
     "whatsappHint": "Con código de país. El botón «Contactar a un asesor» abre este WhatsApp con el diseño escrito. Vacío: sin botón.",
+    "chatCatalog": "Mostrar el catálogo en el chat",
+    "chatCatalogHint": "Al planificar con chat o desde una imagen, el catálogo aparece filtrado cuando el visitante envía una pregunta sobre qué opciones tienen o nombra un producto, y se cierra solo cuando ya no hace falta.",
+    "catalogWords": "Frases que lo abren al enviar",
+    "catalogWordsHint": "Una por línea. Si el mensaje que envía el visitante trae una, el catálogo se abre filtrado por lo demás que escribió. Tino también lo abre si tiene la herramienta planificador.catalogo.",
     "rendersHint": "Los renders salen del playbook del agente (imágenes de ejemplo: activar y cuántas) y de su modelo de imágenes.",
     "titleHint": "Encabezado del bloque. Vacío: «Planificador de proyectos».",
     "lang": "Idioma",

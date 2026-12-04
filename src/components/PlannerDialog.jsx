@@ -9,7 +9,10 @@ import Button from './Button.jsx';
 import Field from './Field.jsx';
 import Icon from './Icon.jsx';
 import { parseOrigins, MAX_ORIGINS } from '../lib/web.js';
-import { DEFAULT_ACCENT, FIT, RETENTION, OPTIONS, LANGS, MAX_TYPES, MAX_CATEGORIES, typeCode, parseTypes, normalizeWhatsapp, categoryTree } from '../lib/planner.js';
+import {
+  DEFAULT_ACCENT, FIT, RETENTION, OPTIONS, LANGS, MAX_TYPES, MAX_CATEGORIES, MAX_WORDS, WORD_MAX, DEFAULT_CATALOG_WORDS,
+  typeCode, parseTypes, parseWords, normalizeWhatsapp, categoryTree,
+} from '../lib/planner.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -29,7 +32,16 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
     contactWhatsapp: planner?.contactWhatsapp ?? '',
     tenantAgentId: planner ? (planner.tenantAgentId ?? '') : (atienden[0]?.id ?? ''),
     active: planner?.active ?? true,
+    // Con chat o desde una imagen: el catálogo aparece filtrado cuando el visitante pregunta por las opciones.
+    chatCatalog: planner?.chatCatalog ?? true,
+    catalogWords: (planner ? (planner.catalogWords ?? []) : DEFAULT_CATALOG_WORDS.es).join('\n'),
   }));
+  // En uno nuevo, las frases propuestas siguen al idioma mientras no las haya cambiado.
+  const setLang = (e) => {
+    const lang = e.target.value;
+    const propuestas = nuevo && f.catalogWords === (DEFAULT_CATALOG_WORDS[f.lang] ?? []).join('\n');
+    setF({ ...f, lang, ...(propuestas ? { catalogWords: (DEFAULT_CATALOG_WORDS[lang] ?? []).join('\n') } : {}) });
+  };
   // Lo que ve el visitante: categorías del ERP y, en los que ya los tenían, tipos fijos.
   const arbol = categoryTree(categories);
   const [catIds, setCatIds] = useState(() => planner?.categoryIds ?? []);
@@ -79,6 +91,9 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
     if (opciones == null) e.maxOptions = t('pln.err.range', 'Entero entre {{a}} y {{b}}', { a: OPTIONS.min, b: OPTIONS.max });
     const whatsapp = normalizeWhatsapp(f.contactWhatsapp);
     if (whatsapp == null) e.contactWhatsapp = t('pln.err.whatsapp', 'Número con código de país, solo dígitos (p. ej. 50212345678)');
+    const pw = parseWords(f.catalogWords);
+    if (pw.error === 'long') e.catalogWords = t('pln.err.wordLong', '«{{w}}»: máximo {{n}} caracteres', { w: pw.word.slice(0, 20), n: WORD_MAX });
+    else if (pw.error === 'max') e.catalogWords = t('pln.err.maxWords', 'Máximo {{n}} frases', { n: MAX_WORDS });
     setErrors(e);
     if (Object.keys(e).length) return;
     setBusy(true);
@@ -96,6 +111,8 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
       maxOptions: opciones,
       // Vacío quita el botón «Contactar a un asesor».
       contactWhatsapp: whatsapp,
+      chatCatalog: f.chatCatalog,
+      catalogWords: pw.words,
       tenantAgentId: f.tenantAgentId === '' ? null : Number(f.tenantAgentId),
     };
     if (!nuevo) datos.active = f.active;
@@ -152,6 +169,19 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
         </div>
       )}
       {errors.categoryIds && <div className="field-error" role="alert">{errors.categoryIds}</div>}
+
+      <label className="switch-row">
+        <input type="checkbox" checked={f.chatCatalog} onChange={(e) => setF({ ...f, chatCatalog: e.target.checked })} />
+        <span>{t('pln.chatCatalog', 'Mostrar el catálogo en el chat')}
+          <span className="field-hint">{t('pln.chatCatalogHint', 'Al planificar con chat o desde una imagen, el catálogo aparece filtrado cuando el visitante pregunta qué opciones tienen o nombra un producto, y se cierra solo cuando ya no hace falta.')}</span>
+        </span>
+      </label>
+      {f.chatCatalog && (
+        <Field label={t('pln.catalogWords', 'Frases que lo abren al enviar')} error={errors.catalogWords}
+          hint={t('pln.catalogWordsHint', 'Una por línea. Al escribir una, el catálogo se abre filtrado por lo demás que escribió. Tino también lo abre al enviar si tiene la herramienta planificador.catalogo.')}>
+          <textarea className="field-input" rows={3} value={f.catalogWords} onChange={set('catalogWords')} />
+        </Field>
+      )}
 
       {tipos.length > 0 && (<>
       <h4 className="subsection-title" style={{ margin: '20px 0 4px' }}>{t('pln.legacyTypes', 'Tipos fijos')}</h4>
@@ -217,7 +247,7 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
           </div>
         </Field>
         <Field label={t('pln.lang', 'Idioma')} error={errors.lang}>
-          <select className="field-input" value={f.lang} onChange={set('lang')}>
+          <select className="field-input" value={f.lang} onChange={setLang}>
             {LANGS.map((l) => <option key={l} value={l}>{l === 'es' ? t('pln.langEs', 'Español') : t('pln.langEn', 'Inglés')}</option>)}
           </select>
         </Field>

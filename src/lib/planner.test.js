@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { typeCode, validCode, normalizeWhatsapp, parseTypes, plannerSnippet, categoryTree, MAX_TYPES } from './planner.js';
+import { typeCode, validCode, normalizeWhatsapp, parseTypes, plannerSnippet, categoryTree, parseWords, MAX_TYPES, MAX_WORDS, WORD_MAX, DEFAULT_CATALOG_WORDS } from './planner.js';
 
 describe('planificador', () => {
   it('el código del tipo sale del nombre, sin tildes ni espacios', () => {
@@ -52,5 +52,13 @@ describe('planificador', () => {
     ]);
     expect(categoryTree(null)).toEqual([]);
     expect(categoryTree([{ id: 1, name: 'A', parentId: 2 }, { id: 2, name: 'B', parentId: 1 }])).toEqual([]);
+  });
+
+  it('las frases del catálogo en el chat, sin vacías ni repetidas y con tope', () => {
+    expect(parseWords('opciones\n  Qué   tienen \n\nOPCIONES, modelos')).toEqual({ words: ['opciones', 'Qué tienen', 'modelos'] });
+    expect(parseWords('')).toEqual({ words: [] });
+    expect(parseWords('x'.repeat(WORD_MAX + 1))).toMatchObject({ error: 'long' });
+    expect(parseWords(Array.from({ length: MAX_WORDS + 1 }, (_, i) => `frase ${i}`).join('\n'))).toEqual({ error: 'max' });
+    expect(parseWords(DEFAULT_CATALOG_WORDS.es.join('\n')).words).toEqual(DEFAULT_CATALOG_WORDS.es);
   });
 });

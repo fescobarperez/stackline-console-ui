@@ -8,6 +8,18 @@ export const FIT = { min: 50, max: 100, def: 90 };
 export const RETENTION = { min: 1, max: 90, def: 7 };
 export const OPTIONS = { min: 1, max: 26, def: 10 };
 export const LANGS = ['es', 'en'];
+export const MAX_WORDS = 30;
+export const WORD_MAX = 40;
+
+/**
+ * Frases que, al escribirlas en el chat del planificador, abren el catálogo
+ * filtrado. Son la propuesta para uno nuevo (las mismas con que la migración
+ * llenó los que ya existían); la empresa las cambia a su gusto.
+ */
+export const DEFAULT_CATALOG_WORDS = {
+  es: ['opciones', 'catálogo', 'productos', 'modelos', 'qué tienen', 'qué venden', 'qué ofrecen', 'qué hay'],
+  en: ['options', 'catalog', 'products', 'models', 'what do you have', 'what do you sell', 'what do you offer'],
+};
 
 const CODE = /^[a-z][a-z0-9_]{0,39}$/;
 
@@ -28,6 +40,22 @@ export function normalizeWhatsapp(raw) {
   if (!/^[0-9 +\-().]+$/.test(s)) return null;
   const d = s.replace(/\D/g, '');
   return d.length >= 8 && d.length <= 15 ? d : null;
+}
+
+/**
+ * Las frases del catálogo en el chat, una por línea (o separadas por coma):
+ * sin vacías ni repetidas (sin importar mayúsculas), como agents-services.
+ * Devuelve { words } o { error: 'long' | 'max', word }.
+ */
+export function parseWords(text) {
+  const words = [];
+  const lineas = String(text ?? '').split(/[\n,]/).map((w) => w.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  for (const w of lineas) {
+    if (w.length > WORD_MAX) return { error: 'long', word: w };
+    if (!words.some((x) => x.toLowerCase() === w.toLowerCase())) words.push(w);
+  }
+  if (words.length > MAX_WORDS) return { error: 'max' };
+  return { words };
 }
 
 /**
