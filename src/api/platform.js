@@ -166,6 +166,9 @@ export const lookupWhatsApp = (companyId, phoneNumberId) =>
 export const connectWhatsApp = (companyId, body) => api.post(`${A(companyId)}/whatsapp-channels`, body).then(iaEmpresa);
 export const disconnectWhatsApp = (companyId, channelId) =>
   api.post(`${A(companyId)}/whatsapp-channels/${channelId}/disconnect`, {}).then(iaEmpresa);
+// El agente que atiende al personal de la empresa por ese número (null lo quita).
+export const setWhatsAppStaffAgent = (companyId, channelId, tenantAgentId) =>
+  api.put(`${A(companyId)}/whatsapp-channels/${channelId}/staff-agent`, { tenantAgentId }).then(iaEmpresa);
 // Canal web: widgets de chat para la página de la empresa.
 export const createWebChannel = (companyId, w) => api.post(`${A(companyId)}/web-channels`, w).then(iaEmpresa);
 export const updateWebChannel = (companyId, id, changes) => api.patch(`${A(companyId)}/web-channels/${id}`, changes).then(iaEmpresa);

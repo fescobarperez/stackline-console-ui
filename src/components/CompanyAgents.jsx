@@ -21,7 +21,7 @@ import {
   listAgentInstructions, createAgentInstructions, activateAgentInstructions, clearAgentInstructions, saveAgentPlaybook,
   getAiCatalog, listAgents, getSubscription, canManageAi, canEditPlaybook, createWebChannel, updateWebChannel,
   createPlannerWidget, updatePlannerWidget,
-  lookupWhatsApp, connectWhatsApp, disconnectWhatsApp,
+  lookupWhatsApp, connectWhatsApp, disconnectWhatsApp, setWhatsAppStaffAgent,
 } from '../api/platform.js';
 import { channelLabel } from '../lib/agents.js';
 import { fmtDate, fmtGtq } from '../lib/fmt.js';
@@ -85,6 +85,12 @@ export default function CompanyAgents({ company, operator }) {
     });
     if (!ok) return;
     try { setIa(await disconnectWhatsApp(company.id, c.id)); toast(t('wa.disconnected', 'Número desconectado'), 'success'); } catch (e) { toast(e.message, 'danger'); }
+  };
+  const asignarPersonal = async (c, valor) => {
+    try {
+      setIa(await setWhatsAppStaffAgent(company.id, c.id, valor === '' ? null : Number(valor)));
+      toast(t('wa.staffSaved', 'Agente del personal guardado'), 'success');
+    } catch (e) { toast(e.message, 'danger'); }
   };
   const archivar = async (a) => {
     const ok = await confirm({
@@ -194,9 +200,21 @@ export default function CompanyAgents({ company, operator }) {
                 <dl className="kv-list plan-limits web-kv">
                   <dt>{t('web.agentShort', 'Agente')}</dt>
                   <dd>{agente || '—'}</dd>
+                  <dt>{t('wa.staffAgent', 'Agente del personal')}</dt>
+                  <dd>
+                    {owner ? (
+                      <select className="field-input" value={c.staffTenantAgentId ?? ''}
+                        aria-label={t('wa.staffAgent', 'Agente del personal')}
+                        onChange={(e) => asignarPersonal(c, e.target.value)}>
+                        <option value="">{t('wa.staffNone', 'Ninguno: se atiende como cliente')}</option>
+                        {activos.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                      </select>
+                    ) : (nombreAgente(c.staffTenantAgentId) || t('wa.staffNoneShort', 'Ninguno'))}
+                  </dd>
                   <dt>{t('wa.phoneNumberId', 'ID del número')}</dt>
                   <dd className="mono web-break">{c.accountRef.replace(/^wa:/, '')}</dd>
                 </dl>
+                <p className="field-hint">{t('wa.staffHint', 'Los usuarios del ERP con su teléfono y «Atenderme por WhatsApp» activos hablan con el agente del personal, con sus propios permisos.')}</p>
                 {owner && (
                   <footer className="plan-card-foot">
                     <Button size="sm" variant="ghost" icon="link_off" onClick={() => desconectar(c)}>{t('wa.disconnect', 'Desconectar')}</Button>

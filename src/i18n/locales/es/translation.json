@@ -634,7 +634,12 @@
     "section": "WhatsApp",
     "sectionHint": "Números de la cuenta de WhatsApp Business de Stackline que atiende esta empresa.",
     "connectNew": "Conectar número",
-    "empty": "La empresa no tiene números de WhatsApp conectados."
+    "empty": "La empresa no tiene números de WhatsApp conectados.",
+    "staffAgent": "Agente del personal",
+    "staffNone": "Ninguno: se atiende como cliente",
+    "staffNoneShort": "Ninguno",
+    "staffHint": "Los usuarios del ERP con su teléfono y «Atenderme por WhatsApp» activos hablan con el agente del personal, con sus propios permisos.",
+    "staffSaved": "Agente del personal guardado"
   },
   "ta": {
     "title": "Agentes de IA",

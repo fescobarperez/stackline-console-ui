@@ -221,4 +221,25 @@ describe('Agentes de la empresa', () => {
     await waitFor(() => expect(enviados).toHaveLength(1));
     expect(enviados[0]).toEqual({ path: '/api/platform/companies/2/agents/whatsapp-channels', body: { phoneNumberId: '1098765432', tenantAgentId: 5 } });
   });
+
+  it('elige el agente del personal de un número y lo puede quitar', async () => {
+    montar();
+    await screen.findByRole('heading', { name: 'Ventas WhatsApp' });
+    const select = screen.getByLabelText('Agente del personal');
+    expect(select).toHaveValue('');
+    fireEvent.change(select, { target: { value: '5' } });
+    await waitFor(() => expect(enviados).toHaveLength(1));
+    expect(enviados[0]).toEqual({ path: '/api/platform/companies/2/agents/whatsapp-channels/10/staff-agent', body: { tenantAgentId: 5 } });
+    fireEvent.change(select, { target: { value: '' } });
+    await waitFor(() => expect(enviados).toHaveLength(2));
+    expect(enviados[1].body).toEqual({ tenantAgentId: null });
+  });
+
+  it('soporte ve el agente del personal pero no lo cambia', async () => {
+    vista = { channels: [{ id: 10, kind: 'whatsapp', accountRef: 'wa:123456', tenantAgentId: 5, staffTenantAgentId: 5 }] };
+    montar('support');
+    await screen.findByRole('heading', { name: 'Ventas WhatsApp' });
+    expect(screen.queryByLabelText('Agente del personal')).toBeNull();
+    expect(screen.getAllByText('Ventas WhatsApp').length).toBeGreaterThan(1);
+  });
 });

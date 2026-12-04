@@ -634,7 +634,12 @@
     "section": "WhatsApp",
     "sectionHint": "Numbers from Stackline’s WhatsApp Business account that this company uses.",
     "connectNew": "Connect number",
-    "empty": "The company has no WhatsApp numbers connected."
+    "empty": "The company has no WhatsApp numbers connected.",
+    "staffAgent": "Staff agent",
+    "staffNone": "None: handled as a customer",
+    "staffNoneShort": "None",
+    "staffHint": "ERP users with their phone and “Assist me on WhatsApp” turned on talk to the staff agent, with their own permissions.",
+    "staffSaved": "Staff agent saved"
   },
   "ta": {
     "title": "AI agents",

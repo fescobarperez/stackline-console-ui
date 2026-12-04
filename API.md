@@ -639,6 +639,12 @@ Números de la cuenta de WhatsApp Business de Stackline (los que ve su token,
   asigna al agente. Si lo atiende otra empresa → `409 WA_IN_USE`.
 - `POST …/agents/whatsapp-channels/{channelId}/disconnect` → el `GET`. Deja de
   atenderse; se puede volver a conectar.
+- `PUT …/agents/whatsapp-channels/{channelId}/staff-agent` `{ tenantAgentId | null }` → el
+  `GET`. El agente que atiende al **personal** de la empresa por ese número: cuando
+  escribe un usuario del ERP con su teléfono y «Atenderme por WhatsApp» activos, lo
+  atiende este agente con los permisos de ese usuario (el ERP le emite a TINO un token
+  corto del usuario). `null` lo quita: el personal se atiende como cliente. Cada canal
+  de `channels` trae `staffTenantAgentId`.
 
 Los mensajes de un número nuevo llegan al mismo webhook si está en la misma
 cuenta de WhatsApp Business ya suscrita a la app. El registro integrado de Meta
