@@ -9,7 +9,7 @@ import Button from './Button.jsx';
 import Field from './Field.jsx';
 import ToolBrowser from './ToolBrowser.jsx';
 import { channelLabel } from '../lib/agents.js';
-import { agentChannelAssignments, coversTool, expandExcluded } from '../lib/channelTools.js';
+import { agentChannelAssignments, coversTool, expandExcluded, mergeExcluded } from '../lib/channelTools.js';
 
 export default function ChannelToolsDialog({ agent, channels, tools, onClose, onSubmit, onSaved }) {
   const { t } = useTranslation();
@@ -45,7 +45,7 @@ export default function ChannelToolsDialog({ agent, channels, tools, onClose, on
     setBusy(true);
     try {
       for (const a of cambios) {
-        await onSubmit({ channelId: a.channel.id, audience: a.audience, tools: [...quitadas[a.key]].sort() });
+        await onSubmit({ channelId: a.channel.id, audience: a.audience, tools: mergeExcluded(a.excluded, delAgente, tools, quitadas[a.key]) });
       }
       onSaved();
     } catch (err) { setErrors({ _: err.fields?.tools || err.message }); setBusy(false); }
