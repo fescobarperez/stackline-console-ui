@@ -70,6 +70,25 @@ export const saveSubscription = (companyId, sub) => api.put(`${P}/companies/${co
 
 export const canManagePlans = (op) => op?.role === 'owner';
 
+// ── Permisos del rol (los hace cumplir el ERP) ──
+const modoPermisos = (m) => ({
+  mode: m?.mode ?? null, defaultMode: m?.defaultMode ?? 'audit', effectiveMode: m?.effectiveMode ?? 'audit',
+});
+export const getPermissionMode = (companyId) =>
+  api.get(`${P}/companies/${companyId}/permissions`).then(modoPermisos);
+/** `mode`: 'audit', 'enforce' o null (el del servidor). */
+export const savePermissionMode = (companyId, mode) =>
+  api.put(`${P}/companies/${companyId}/permissions`, { mode: mode || null }).then(modoPermisos);
+const negacion = (d) => ({
+  ...d, required: lista(d.required), requiredLabels: lista(d.requiredLabels),
+  roleId: d.roleId ?? null, roleName: d.roleName ?? null, lastUser: d.lastUser ?? null,
+  lastAt: d.lastAt ?? null, lastPath: d.lastPath ?? null,
+  viaAgent: Boolean(d.viaAgent), enforced: Boolean(d.enforced), hits: d.hits ?? 0,
+});
+export const listPermissionDenials = (companyId, days = 7) =>
+  api.get(`${P}/companies/${companyId}/permission-denials?days=${days}`).then((r) => lista(r).map(negacion));
+export const canManagePermissions = (op) => op?.role === 'owner';
+
 // ── Uso y costos ──
 const mes = (month) => (month ? `?month=${encodeURIComponent(month)}` : '');
 // Como en la suscripción: el backend puede omitir listas vacías; aquí se rellenan.
@@ -169,6 +188,9 @@ export const disconnectWhatsApp = (companyId, channelId) =>
 // El agente que atiende al personal de la empresa por ese número (null lo quita).
 export const setWhatsAppStaffAgent = (companyId, channelId, tenantAgentId) =>
   api.put(`${A(companyId)}/whatsapp-channels/${channelId}/staff-agent`, { tenantAgentId }).then(iaEmpresa);
+// Lo que un canal no ofrece del agente que lo atiende (audience: 'cliente' | 'personal').
+export const setChannelExcludedTools = (companyId, channelId, audience, tools) =>
+  api.put(`${A(companyId)}/channels/${channelId}/excluded-tools`, { audience, tools }).then(iaEmpresa);
 // Canal web: widgets de chat para la página de la empresa.
 export const createWebChannel = (companyId, w) => api.post(`${A(companyId)}/web-channels`, w).then(iaEmpresa);
 export const updateWebChannel = (companyId, id, changes) => api.patch(`${A(companyId)}/web-channels/${id}`, changes).then(iaEmpresa);

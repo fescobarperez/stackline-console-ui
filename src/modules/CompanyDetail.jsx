@@ -12,6 +12,7 @@ import StatusBadge, { useStatusLabel } from '../components/StatusBadge.jsx';
 import StatusDialog from '../components/StatusDialog.jsx';
 import EditCompanyDialog from '../components/EditCompanyDialog.jsx';
 import CompanySubscription from '../components/CompanySubscription.jsx';
+import CompanyPermissions from '../components/CompanyPermissions.jsx';
 import CompanyUsage from '../components/CompanyUsage.jsx';
 import CompanyAgents from '../components/CompanyAgents.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -127,6 +128,11 @@ export default function CompanyDetail({ session }) {
       <Section title={t('sub.title', 'Plan y módulos')}
         description={t('sub.hint', 'Lo que la empresa puede usar en el ERP y con qué límites.')}>
         <CompanySubscription company={c} operator={op} onChanged={cargar} />
+      </Section>
+
+      <Section title={t('perm.title', 'Permisos del rol')}
+        description={t('perm.hint', 'Si el ERP solo anota o también rechaza lo que el rol de cada usuario no permite. Revisa las negaciones antes de pasar a Aplicar.')}>
+        <CompanyPermissions company={c} operator={op} />
       </Section>
 
       {IA_EMPRESA && (

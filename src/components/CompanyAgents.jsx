@@ -14,6 +14,7 @@ import WidgetCodeDialog from './WidgetCodeDialog.jsx';
 import PlannerDialog from './PlannerDialog.jsx';
 import PlannerCodeDialog from './PlannerCodeDialog.jsx';
 import WhatsAppConnectDialog from './WhatsAppConnectDialog.jsx';
+import ChannelToolsDialog from './ChannelToolsDialog.jsx';
 import { useToast } from './Toast.jsx';
 import { useConfirm } from './ConfirmDialog.jsx';
 import {
@@ -21,9 +22,10 @@ import {
   listAgentInstructions, createAgentInstructions, activateAgentInstructions, clearAgentInstructions, saveAgentPlaybook,
   getAiCatalog, listAgents, getSubscription, canManageAi, canEditPlaybook, createWebChannel, updateWebChannel,
   createPlannerWidget, updatePlannerWidget,
-  lookupWhatsApp, connectWhatsApp, disconnectWhatsApp, setWhatsAppStaffAgent,
+  lookupWhatsApp, connectWhatsApp, disconnectWhatsApp, setWhatsAppStaffAgent, setChannelExcludedTools,
 } from '../api/platform.js';
 import { channelLabel } from '../lib/agents.js';
+import { agentChannelAssignments } from '../lib/channelTools.js';
 import { fmtDate, fmtGtq } from '../lib/fmt.js';
 
 export default function CompanyAgents({ company, operator }) {
@@ -37,7 +39,7 @@ export default function CompanyAgents({ company, operator }) {
   const [tipos, setTipos] = useState([]);
   const [modulo, setModulo] = useState(null);
   const [error, setError] = useState(null);
-  const [dlg, setDlg] = useState(null); // 'policy' | 'new' | { edit } | { instructions } | { playbook } | 'newWeb' | { editWeb } | { code } | 'newPlanner' | { editPlanner } | { plannerCode }
+  const [dlg, setDlg] = useState(null); // 'policy' | 'new' | { edit } | { channelTools } | { instructions } | { playbook } | 'newWeb' | { editWeb } | { code } | 'newPlanner' | { editPlanner } | { plannerCode }
   const [verArchivados, setVerArchivados] = useState(false);
 
   const cargar = useCallback(() => {
@@ -136,6 +138,7 @@ export default function CompanyAgents({ company, operator }) {
         {lista.map((a) => {
           const canales = ia.channels.filter((c) => c.tenantAgentId === a.id);
           const escriben = a.effective.tools.filter((x) => x.mode === 'write').length;
+          const quitadas = agentChannelAssignments(a, ia.channels).filter((x) => x.excluded.length);
           return (
             <article key={a.id} className={`section-card plan-card ${a.archived ? 'is-archived' : ''}`}>
               <header className="plan-card-head">
@@ -156,6 +159,10 @@ export default function CompanyAgents({ company, operator }) {
                 <dd className={`mono ${a.imageModelId == null ? 'ta-inherited' : ''}`}>{nombreModelo(a.effective.imageModelId)}</dd>
                 <dt>{t('ai.tools', 'Herramientas')}</dt>
                 <dd>{a.tools == null ? t('ta.toolsAllShort', 'Todas las del tipo') : t('ai.toolsCount', '{{n}} ({{w}} escriben)', { n: a.effective.tools.length, w: escriben })}</dd>
+                <dt>{t('ta.channelTools', 'Por canal')}</dt>
+                <dd>{quitadas.length
+                  ? t('ta.channelToolsCount', 'Quita herramientas en {{n}} canal(es)', { n: quitadas.length })
+                  : t('ta.channelToolsAll', 'Todas en todos sus canales')}</dd>
                 <dt>{t('ta.instructions', 'Instrucciones')}</dt>
                 <dd>{a.instructions ? `v${a.instructions.version} · ${fmtDate(a.instructions.createdAt)}` : '—'}</dd>
                 <dt>{t('ta.playbook', 'Playbook')}</dt>
@@ -165,6 +172,7 @@ export default function CompanyAgents({ company, operator }) {
                 <footer className="plan-card-foot">
                   <Button size="sm" variant="ghost" icon="description" onClick={() => setDlg({ instructions: a })}>{t('ta.instructions', 'Instrucciones')}</Button>
                   <Button size="sm" variant="ghost" icon="menu_book" onClick={() => setDlg({ playbook: a })}>{t('ta.playbook', 'Playbook')}</Button>
+                  {owner && <Button size="sm" variant="ghost" icon="tune" onClick={() => setDlg({ channelTools: a })}>{t('ta.channelToolsButton', 'Por canal')}</Button>}
                   {owner && <Button size="sm" variant="ghost" icon="archive" onClick={() => archivar(a)}>{t('ai.archive', 'Archivar')}</Button>}
                   {owner && <Button size="sm" icon="edit" onClick={() => setDlg({ edit: a })}>{t('common.edit', 'Editar')}</Button>}
                 </footer>
@@ -339,6 +347,11 @@ export default function CompanyAgents({ company, operator }) {
       {dlg === 'policy' && (
         <PolicyDialog policy={ia.policy} onClose={() => setDlg(null)}
           onSubmit={(p) => aplicar(saveCompanyAiPolicy(company.id, p), t('ta.policySaved', 'Ajustes guardados'))} />
+      )}
+      {dlg?.channelTools && (
+        <ChannelToolsDialog agent={dlg.channelTools} channels={ia.channels} tools={catalog.tools} onClose={() => setDlg(null)}
+          onSubmit={({ channelId, audience, tools }) => setChannelExcludedTools(company.id, channelId, audience, tools).then(setIa)}
+          onSaved={() => { setDlg(null); toast(t('ta.channelToolsSaved', 'Herramientas por canal guardadas'), 'success'); }} />
       )}
       {(dlg === 'new' || dlg?.edit) && (
         <TenantAgentDialog agent={dlg.edit || null} types={tipos} models={catalog.models} tools={catalog.tools}

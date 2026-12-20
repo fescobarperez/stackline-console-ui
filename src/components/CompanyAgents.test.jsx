@@ -242,4 +242,41 @@ describe('Agentes de la empresa', () => {
     expect(screen.queryByLabelText('Agente del personal')).toBeNull();
     expect(screen.getAllByText('Ventas WhatsApp').length).toBeGreaterThan(1);
   });
+
+  it('quita herramientas por canal, para clientes y para el personal', async () => {
+    vista = { channels: [
+      { id: 10, kind: 'whatsapp', accountRef: 'wa:123456', tenantAgentId: 5, staffTenantAgentId: 5, excludedTools: [], staffExcludedTools: ['cotizaciones.*'] },
+      { id: null, kind: 'erp', accountRef: 'erp:2', tenantAgentId: null },
+    ] };
+    montar();
+    const tarjeta = (await screen.findByRole('heading', { name: 'Ventas WhatsApp' })).closest('article');
+    expect(within(tarjeta).getByText('Quita herramientas en 1 canal(es)')).toBeInTheDocument();
+    fireEvent.click(within(tarjeta).getByRole('button', { name: /Por canal/ }));
+    const dlg = await screen.findByRole('dialog');
+    // Solo las del agente: la de nómina no es suya.
+    expect(within(dlg).queryByText('nomina.read')).not.toBeInTheDocument();
+    expect(within(dlg).getByText('Ofrece 2 de 2')).toBeInTheDocument();
+    fireEvent.click(within(dlg).getByRole('checkbox', { name: /cotizaciones.issue/ }));
+    expect(within(dlg).getByText('Ofrece 1 de 2')).toBeInTheDocument();
+
+    // Para el personal ya estaba quitada (por el comodín): se la devuelve.
+    fireEvent.change(within(dlg).getByLabelText('Canal'), { target: { value: '10:personal' } });
+    const issue = within(dlg).getByRole('checkbox', { name: /cotizaciones.issue/ });
+    expect(issue).not.toBeChecked();
+    fireEvent.click(issue);
+
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(enviados).toHaveLength(2));
+    expect(enviados).toEqual([
+      { path: '/api/platform/companies/2/agents/channels/10/excluded-tools', body: { audience: 'cliente', tools: ['cotizaciones.issue'] } },
+      { path: '/api/platform/companies/2/agents/channels/10/excluded-tools', body: { audience: 'personal', tools: [] } },
+    ]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('soporte no cambia las herramientas por canal', async () => {
+    montar('support');
+    await screen.findByRole('heading', { name: 'Ventas WhatsApp' });
+    expect(screen.queryByRole('button', { name: /Por canal/ })).not.toBeInTheDocument();
+  });
 });

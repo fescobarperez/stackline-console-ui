@@ -681,7 +681,18 @@
     "toolsSome": "Solo algunas",
     "active": "Encendido",
     "activeHint": "Apagado, sus canales quedan sin respuesta automática.",
-    "erpChannel": "Asistente en el ERP"
+    "erpChannel": "Asistente en el ERP",
+    "channel": "Canal",
+    "audienceStaff": "{{channel}} (personal)",
+    "channelTools": "Por canal",
+    "channelToolsButton": "Por canal",
+    "channelToolsAll": "Todas en todos sus canales",
+    "channelToolsCount": "Quita herramientas en {{n}} canal(es)",
+    "channelToolsTitle": "Herramientas de {{name}} por canal",
+    "channelToolsHint": "Quita lo que no tiene sentido en un canal, por ejemplo los stickers fuera de WhatsApp o enviar la cotización donde no hay un cliente al otro lado. En los demás canales el agente las conserva.",
+    "channelToolsNone": "Asígnale un canal a este agente para elegir qué ofrece en cada uno.",
+    "channelToolsOffered": "Ofrece {{n}} de {{total}}",
+    "channelToolsSaved": "Herramientas por canal guardadas"
   },
   "ver": {
     "cleared": "Sin versión activa",
@@ -803,5 +814,46 @@
     "emptyCatalog": "La empresa todavía no tiene categorías en su ERP.",
     "legacyTypes": "Tipos fijos",
     "legacyTypesHint": "Chips que apuntan a un producto con plantilla de cálculo (se cotiza a la medida). Puedes quitarlos si ya usas categorías."
+  },
+  "perm": {
+    "confirmApply": "Aplicar",
+    "confirmClean": "No hubo operaciones negadas en los últimos 7 días. Desde ahora el ERP rechazará lo que el rol de cada usuario no permita.",
+    "confirmDenials": "En los últimos 7 días se habrían negado {{count}} operaciones. Desde ahora el ERP las rechazará: conviene corregir esos roles antes.",
+    "confirmDenials_one": "En los últimos 7 días se habría negado {{count}} operación. Desde ahora el ERP la rechazará: conviene corregir ese rol antes.",
+    "confirmTitle": "¿Aplicar los permisos en {{name}}?",
+    "col": {
+      "hits": "Veces",
+      "last": "Última vez",
+      "operation": "Operación",
+      "required": "Habría bastado",
+      "role": "Rol",
+      "state": "Estado"
+    },
+    "daysLabel": "Período",
+    "denials": "Operaciones negadas",
+    "denied": "Negado",
+    "empty": "Sin operaciones negadas en este período.",
+    "explain": {
+      "audit": "El ERP deja pasar todo y anota lo que el rol de cada usuario no permitía.",
+      "enforce": "El ERP rechaza lo que el rol de cada usuario no permite, también cuando lo pide TINO."
+    },
+    "fromServer": "Del servidor",
+    "hint": "Si el ERP solo anota o también rechaza lo que el rol de cada usuario no permite. Revisa las negaciones antes de pasar a Aplicar.",
+    "lastDays": "Últimos {{days}} días",
+    "logged": "Solo anotado",
+    "mode": {
+      "audit": "Auditar",
+      "enforce": "Aplicar",
+      "server": "Usar el del servidor ({{mode}})"
+    },
+    "modeLabel": "Modo de los permisos",
+    "noRole": "Sin rol",
+    "or": "o",
+    "ownerOnly": "Solo un owner puede cambiarlo.",
+    "saved": "Modo de permisos actualizado",
+    "summary": "{{count}} veces en los últimos {{days}} días",
+    "summary_one": "{{count}} vez en los últimos {{days}} días",
+    "title": "Permisos del rol",
+    "viaAgent": "Vía TINO"
   }
 }

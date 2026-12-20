@@ -196,6 +196,12 @@
 
 /* Sección de la ficha: módulos activos y uso. */
 .subscription-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+/* Permisos del rol (ficha de empresa) */
+.perm-select .field-input { min-width: 240px; }
+.perm-denials-head { margin-top: 24px; }
+.perm-src { margin-left: 8px; vertical-align: middle; }
+.perm-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.perm-required { display: block; white-space: normal; min-width: 200px; max-width: 340px; }
 .module-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; }
 .module-list li { display: flex; align-items: center; gap: 8px; font: 400 14px/20px var(--font-sans); }
 .module-list li.off .module-name { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
@@ -275,6 +281,7 @@
   .kpi-grid .kpi-val.sz-headline { font: 400 20px/28px var(--font-sans); }
   .usage-split { grid-template-columns: minmax(0, 1fr); }
   .month-select, .month-select .field-input { width: 100%; }
+  .perm-select, .perm-select .field-input { width: 100%; min-width: 0; }
   .alert-row { grid-template-columns: auto minmax(0, 1fr) auto; padding: 10px 12px; }
   .alert-limit { grid-column: 2 / -1; grid-row: 2; }
   .alert-used { grid-row: 1; grid-column: 3; }

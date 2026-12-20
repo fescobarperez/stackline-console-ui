@@ -258,6 +258,46 @@ debajo del uso actual se permite: lo ya creado se conserva y solo se bloquea lo
 nuevo.
 → `200` el mismo objeto que el `GET`.
 
+### Permisos del rol de una empresa
+
+El ERP hace cumplir en el backend los permisos «clave|acción» del rol de cada
+usuario (también cuando actúa TINO con el token del usuario). Por empresa hay
+dos modos: `audit` deja pasar y anota lo que el rol no permitía; `enforce`
+responde `403 PERMISSION_DENIED`. El modo por defecto lo fija el servidor
+(`PERMISSIONS_MODE`, `audit` si no se define).
+
+#### `GET /api/platform/companies/{id}/permissions`
+```json
+{ "mode": null, "defaultMode": "audit", "effectiveMode": "audit" }
+```
+`mode`: el propio de la empresa; `null` (o ausente) = usa el del servidor.
+
+#### `PUT /api/platform/companies/{id}/permissions` (solo `owner`)
+```json
+{ "mode": "enforce" }
+```
+`"audit"`, `"enforce"` o `null` (volver al del servidor). Otro valor → `400`.
+→ `200` el mismo objeto que el `GET`.
+
+#### `GET /api/platform/companies/{id}/permission-denials?days=7`
+Lo negado (`enforced`) o lo que se habría negado (modo `audit`) en los últimos
+`days` días (1 a 90; 7 por defecto), agrupado por rol, operación y regla, lo
+más frecuente primero (máximo 200 filas).
+```json
+[
+  {
+    "method": "POST", "rule": "POST /api/sales/*/void",
+    "required": ["billing|eliminar"], "requiredLabels": ["Facturación · eliminar"],
+    "roleId": 4, "roleName": "Cajero", "viaAgent": false, "enforced": false,
+    "hits": 12, "lastAt": "2026-12-19T23:40:00Z", "lastPath": "/api/sales/913/void", "lastUser": "Ana López"
+  }
+]
+```
+`required`: cualquiera de esos permisos habría bastado; el primero es el de la
+pantalla dueña. `roleId` `null` = usuario sin rol. `viaAgent`: la llamada la
+hizo TINO. `rule` es el patrón de la regla del ERP; cuando no empieza por el
+método, la operación es `method` + `rule`.
+
 ## Uso y costos
 
 Dinero (`priceGtq`, `revenueGtq`, `costUsd`, `costGtq`, `marginGtq`,
@@ -490,7 +530,8 @@ agente a la vez. Archivar cierra sus canales; su historial se conserva.
   "tenantId": 2,
   "policy": { "enabled": true, "quoteLimit": 25000, "escalationUser": "Ana López", "tone": "cercano", "locale": "es-GT" },
   "channels": [
-    { "id": 10, "kind": "whatsapp", "accountRef": "wa:50244442020", "tenantAgentId": 5, "name": null },
+    { "id": 10, "kind": "whatsapp", "accountRef": "wa:50244442020", "tenantAgentId": 5, "name": null,
+      "staffTenantAgentId": null, "excludedTools": [], "staffExcludedTools": [] },
     { "id": 20, "kind": "web", "accountRef": "web:wk_…", "tenantAgentId": 6, "name": "Tienda en línea" },
     { "id": null, "kind": "erp", "accountRef": "erp:2", "tenantAgentId": null, "name": null }
   ],
@@ -655,6 +696,24 @@ Números de la cuenta de WhatsApp Business de Stackline (los que ve su token,
   atiende este agente con los permisos de ese usuario (el ERP le emite a TINO un token
   corto del usuario). `null` lo quita: el personal se atiende como cliente. Cada canal
   de `channels` trae `staffTenantAgentId`.
+
+#### Herramientas por canal (`owner`)
+`PUT /api/platform/companies/{id}/agents/channels/{channelId}/excluded-tools`
+`{ audience: "cliente" | "personal" = "cliente", tools: ["tino.sticker", "cotizacion.*"] }` → el `GET`.
+Lo que ese canal **no** ofrece del agente que lo atiende, para sus clientes o (en
+WhatsApp) para el personal. Reemplaza la lista de esa audiencia; `[]` la vacía. Cada
+nombre es una herramienta del catálogo o `prefijo.*` que cubra alguna; desconocida →
+`400` en `tools`; máximo 100. Solo quita: lo que el agente no tiene no se agrega. Canal
+de otra empresa → `404`. stack-line-services lo reenvía a agents-services
+`/v1/admin/tenants/{id}/channels/{channelId}/excluded-tools`.
+Cada canal de `channels` trae `excludedTools` (clientes) y `staffExcludedTools`
+(personal). Al crear la tabla se sembró lo que antes estaba fijo en el código:
+`tino.sticker` solo en WhatsApp; `cotizacion.enviar`, `cotizacion.render` y
+`cotizacion.aprobar_diseno` solo en WhatsApp y web.
+
+Aparte de esto, TINO deja de ofrecer en cada turno lo que el ERP negaría a quien
+opera (`GET /api/auth/capabilities` del ERP): sin el módulo en el plan, siempre;
+sin el permiso del rol, solo si la empresa está en modo `enforce`.
 
 Los mensajes de un número nuevo llegan al mismo webhook si está en la misma
 cuenta de WhatsApp Business ya suscrita a la app. El registro integrado de Meta

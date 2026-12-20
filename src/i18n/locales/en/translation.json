@@ -681,7 +681,18 @@
     "toolsSome": "Only some",
     "active": "On",
     "activeHint": "When off, its channels get no automatic reply.",
-    "erpChannel": "ERP assistant"
+    "erpChannel": "ERP assistant",
+    "channel": "Channel",
+    "audienceStaff": "{{channel}} (staff)",
+    "channelTools": "Per channel",
+    "channelToolsButton": "Per channel",
+    "channelToolsAll": "All of them on every channel",
+    "channelToolsCount": "Removes tools on {{n}} channel(s)",
+    "channelToolsTitle": "{{name}} tools per channel",
+    "channelToolsHint": "Remove what makes no sense on a channel, such as stickers outside WhatsApp or sending the quote where there is no customer on the other end. The agent keeps them on its other channels.",
+    "channelToolsNone": "Assign a channel to this agent to choose what it offers on each one.",
+    "channelToolsOffered": "Offers {{n}} of {{total}}",
+    "channelToolsSaved": "Per-channel tools saved"
   },
   "ver": {
     "cleared": "No active version",
@@ -803,5 +814,46 @@
     "emptyCatalog": "The company has no categories in its ERP yet.",
     "legacyTypes": "Fixed types",
     "legacyTypesHint": "Chips that point to a product with a calculation template (quoted to measure). You can remove them if you use categories."
+  },
+  "perm": {
+    "confirmApply": "Enforce",
+    "confirmClean": "No operations were denied in the last 7 days. From now on the ERP will reject whatever each user's role does not allow.",
+    "confirmDenials": "{{count}} operations would have been denied in the last 7 days. From now on the ERP will reject them: fix those roles first.",
+    "confirmDenials_one": "{{count}} operation would have been denied in the last 7 days. From now on the ERP will reject it: fix that role first.",
+    "confirmTitle": "Enforce permissions at {{name}}?",
+    "col": {
+      "hits": "Times",
+      "last": "Last time",
+      "operation": "Operation",
+      "required": "Would have sufficed",
+      "role": "Role",
+      "state": "Status"
+    },
+    "daysLabel": "Period",
+    "denials": "Denied operations",
+    "denied": "Denied",
+    "empty": "No denied operations in this period.",
+    "explain": {
+      "audit": "The ERP lets everything through and logs what each user's role did not allow.",
+      "enforce": "The ERP rejects whatever each user's role does not allow, also when TINO asks."
+    },
+    "fromServer": "Server default",
+    "hint": "Whether the ERP only logs or also rejects what each user's role does not allow. Review the denials before switching to Enforce.",
+    "lastDays": "Last {{days}} days",
+    "logged": "Logged only",
+    "mode": {
+      "audit": "Audit",
+      "enforce": "Enforce",
+      "server": "Use the server default ({{mode}})"
+    },
+    "modeLabel": "Permissions mode",
+    "noRole": "No role",
+    "or": "or",
+    "ownerOnly": "Only an owner can change it.",
+    "saved": "Permissions mode updated",
+    "summary": "{{count}} times in the last {{days}} days",
+    "summary_one": "{{count}} time in the last {{days}} days",
+    "title": "Role permissions",
+    "viaAgent": "Via TINO"
   }
 }
