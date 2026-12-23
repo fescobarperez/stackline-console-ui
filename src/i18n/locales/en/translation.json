@@ -785,6 +785,8 @@
     "retentionHint": "Since the visitor’s last activity.",
     "whatsapp": "Advisor WhatsApp",
     "whatsappHint": "With country code. The “Contact an advisor” button opens this WhatsApp with the design written out. Empty: no button.",
+    "compareMax": "Products to compare",
+    "compareMaxHint": "How many the visitor can set aside to view one by one before choosing. With 1 they choose directly, without comparing.",
     "chatCatalog": "Show the catalog in the chat",
     "chatCatalogHint": "When planning by chat or from an image, the catalog shows up filtered when the visitor sends a question about what options you have or names a product, and closes by itself when it is no longer needed.",
     "catalogWords": "Phrases that open it on send",

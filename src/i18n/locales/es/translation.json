@@ -785,6 +785,8 @@
     "retentionHint": "Desde la última actividad del visitante.",
     "whatsapp": "WhatsApp del asesor",
     "whatsappHint": "Con código de país. El botón «Contactar a un asesor» abre este WhatsApp con el diseño escrito. Vacío: sin botón.",
+    "compareMax": "Productos para comparar",
+    "compareMaxHint": "Cuántos puede apartar el visitante para verlos uno por uno antes de elegir. Con 1 elige directo, sin comparar.",
     "chatCatalog": "Mostrar el catálogo en el chat",
     "chatCatalogHint": "Al planificar con chat o desde una imagen, el catálogo aparece filtrado cuando el visitante envía una pregunta sobre qué opciones tienen o nombra un producto, y se cierra solo cuando ya no hace falta.",
     "catalogWords": "Frases que lo abren al enviar",

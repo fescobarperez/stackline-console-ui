@@ -556,7 +556,7 @@ agente a la vez. Archivar cierra sus canales; su historial se conserva.
     "categoryIds": [2, 16],
     "projectTypes": [],
     "fitThresholdPct": 90, "retentionDays": 7, "maxOptions": 10, "contactWhatsapp": "50212345678",
-    "chatCatalog": true, "catalogWords": ["opciones", "qué tienen"],
+    "chatCatalog": true, "catalogWords": ["opciones", "qué tienen"], "compareMax": 3,
     "active": true, "tenantAgentId": 7, "createdAt": "…"
   }],
   "plannerScriptUrl": "https://app.stackline.gt/v1/planner/embed.js",
@@ -639,7 +639,7 @@ monto), conversa con un agente, pide renders y al final contacta a un asesor por
 WhatsApp con su diseño escrito. **No crea cotización ni prospecto en el ERP.**
 Cada uno es un canal `planner` (`account_ref = planner:{publicKey}`) atendido por
 un agente de la empresa (o ninguno: entonces funciona sin chat).
-- `POST …/agents/planner-widgets` `{ name, allowedOrigins, categoryIds?, projectTypes?, title?, accentColor?, lang?, fitThresholdPct?, retentionDays?, maxOptions?, contactWhatsapp?, chatCatalog?, catalogWords?, tenantAgentId? }` → `201` el `GET`.
+- `POST …/agents/planner-widgets` `{ name, allowedOrigins, categoryIds?, projectTypes?, title?, accentColor?, lang?, fitThresholdPct?, retentionDays?, maxOptions?, contactWhatsapp?, chatCatalog?, catalogWords?, compareMax?, tenantAgentId? }` → `201` el `GET`.
 - `PATCH …/agents/planner-widgets/{channelId}` subconjunto de lo anterior + `active` → el `GET`.
   `tenantAgentId: null` lo deja sin agente; `contactWhatsapp: ""` quita el botón de contacto.
 
@@ -658,6 +658,9 @@ Reglas (las valida agents-services; la consola avisa antes):
 - `allowedOrigins` como el canal web; `accentColor` `#RRGGBB`; `lang` `es` | `en`.
 - `fitThresholdPct` 50–100 (hasta 2 decimales, por defecto 90): «justo» es pasar de ese % del presupuesto sin pasarse.
 - `retentionDays` 1–90 (por defecto 7); `maxOptions` 1–26 (por defecto 10).
+- `compareMax` 1–5 (por defecto 3): cuántos productos del catálogo puede apartar el
+  visitante para verlos uno por uno antes de elegir. Solo uno queda elegido; con `1`
+  elige directo, sin comparar.
 - `contactWhatsapp`: el WhatsApp del asesor, 8–15 dígitos con código de país (se aceptan `+`, espacios y guiones; se guardan solo los dígitos).
 - `chatCatalog` (por defecto `true`): al planificar con chat o desde una imagen (sin el
   catálogo a la vista), el catálogo aparece filtrado cuando el visitante pregunta por

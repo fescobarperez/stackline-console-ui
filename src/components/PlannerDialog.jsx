@@ -10,7 +10,7 @@ import Field from './Field.jsx';
 import Icon from './Icon.jsx';
 import { parseOrigins, MAX_ORIGINS } from '../lib/web.js';
 import {
-  DEFAULT_ACCENT, FIT, RETENTION, OPTIONS, LANGS, MAX_TYPES, MAX_CATEGORIES, MAX_WORDS, WORD_MAX, DEFAULT_CATALOG_WORDS,
+  DEFAULT_ACCENT, FIT, RETENTION, OPTIONS, COMPARE, LANGS, MAX_TYPES, MAX_CATEGORIES, MAX_WORDS, WORD_MAX, DEFAULT_CATALOG_WORDS,
   typeCode, parseTypes, parseWords, normalizeWhatsapp, categoryTree,
 } from '../lib/planner.js';
 
@@ -29,6 +29,7 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
     fitThresholdPct: String(planner?.fitThresholdPct ?? FIT.def),
     retentionDays: String(planner?.retentionDays ?? RETENTION.def),
     maxOptions: String(planner?.maxOptions ?? OPTIONS.def),
+    compareMax: String(planner?.compareMax ?? COMPARE.def),
     contactWhatsapp: planner?.contactWhatsapp ?? '',
     tenantAgentId: planner ? (planner.tenantAgentId ?? '') : (atienden[0]?.id ?? ''),
     active: planner?.active ?? true,
@@ -89,6 +90,8 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
     if (retencion == null) e.retentionDays = t('pln.err.range', 'Entero entre {{a}} y {{b}}', { a: RETENTION.min, b: RETENTION.max });
     const opciones = entero(f.maxOptions, OPTIONS);
     if (opciones == null) e.maxOptions = t('pln.err.range', 'Entero entre {{a}} y {{b}}', { a: OPTIONS.min, b: OPTIONS.max });
+    const comparar = entero(f.compareMax, COMPARE);
+    if (comparar == null) e.compareMax = t('pln.err.range', 'Entero entre {{a}} y {{b}}', { a: COMPARE.min, b: COMPARE.max });
     const whatsapp = normalizeWhatsapp(f.contactWhatsapp);
     if (whatsapp == null) e.contactWhatsapp = t('pln.err.whatsapp', 'Número con código de país, solo dígitos (p. ej. 50212345678)');
     const pw = parseWords(f.catalogWords);
@@ -109,6 +112,7 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
       fitThresholdPct: fit,
       retentionDays: retencion,
       maxOptions: opciones,
+      compareMax: comparar,
       // Vacío quita el botón «Contactar a un asesor».
       contactWhatsapp: whatsapp,
       chatCatalog: f.chatCatalog,
@@ -169,6 +173,13 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
         </div>
       )}
       {errors.categoryIds && <div className="field-error" role="alert">{errors.categoryIds}</div>}
+
+      <div className="form-grid">
+        <Field label={t('pln.compareMax', 'Productos para comparar')} error={errors.compareMax}
+          hint={t('pln.compareMaxHint', 'Cuántos puede apartar el visitante para verlos uno por uno antes de elegir. Con 1 elige directo, sin comparar.')}>
+          <input className="field-input mono" inputMode="numeric" value={f.compareMax} onChange={set('compareMax')} />
+        </Field>
+      </div>
 
       <label className="switch-row">
         <input type="checkbox" checked={f.chatCatalog} onChange={(e) => setF({ ...f, chatCatalog: e.target.checked })} />

@@ -61,3 +61,32 @@ describe('PlannerDialog: catálogo en el chat', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
+
+describe('PlannerDialog: productos para comparar', () => {
+  beforeEach(async () => { await i18n.changeLanguage('es'); });
+
+  it('propone 3 en uno nuevo y guarda el que se escriba', async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(<PlannerDialog agents={[]} categories={categorias} onClose={() => {}} onSubmit={onSubmit} />);
+    const campo = screen.getByLabelText('Productos para comparar');
+    expect(campo.value).toBe('3');
+    fireEvent.change(campo, { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Planificador' } });
+    fireEvent.change(screen.getByLabelText('Dominios permitidos'), { target: { value: 'https://www.maderaviva.gt' } });
+    fireEvent.click(screen.getByLabelText('Pérgolas y Terrazas'));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ compareMax: 2 });
+  });
+
+  it('muestra el guardado y no deja pasar de 5', async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(<PlannerDialog planner={{ ...planificador, compareMax: 1 }} agents={[]} categories={categorias} onClose={() => {}} onSubmit={onSubmit} />);
+    const campo = screen.getByLabelText('Productos para comparar');
+    expect(campo.value).toBe('1');
+    fireEvent.change(campo, { target: { value: '6' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('Entero entre 1 y 5')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
