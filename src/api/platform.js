@@ -89,6 +89,18 @@ export const listPermissionDenials = (companyId, days = 7) =>
   api.get(`${P}/companies/${companyId}/permission-denials?days=${days}`).then((r) => lista(r).map(negacion));
 export const canManagePermissions = (op) => op?.role === 'owner';
 
+// ── Certificadores FEL ──
+export const getFelCertifiers = () => api.get(`${P}/fel/certifiers`)
+  .then((c) => ({ ...c, certifiers: lista(c.certifiers), certifierCodes: lista(c.certifierCodes) }));
+export const createCertifier = (c) => api.post(`${P}/fel/certifiers`, c);
+export const updateCertifier = (id, changes) => api.patch(`${P}/fel/certifiers/${id}`, changes);
+export const listFelCompanies = () => api.get(`${P}/fel/companies`).then(lista);
+export const getCompanyFel = (companyId) => api.get(`${P}/companies/${companyId}/fel`);
+export const saveCompanyFel = (companyId, fel) => api.put(`${P}/companies/${companyId}/fel`, fel);
+export const testCompanyFel = (companyId) => api.post(`${P}/companies/${companyId}/fel/test`, {});
+export const canManageFel = (op) => op?.role === 'owner';
+export const canTestFel = (op) => op?.role === 'owner' || op?.role === 'support';
+
 // ── Uso y costos ──
 const mes = (month) => (month ? `?month=${encodeURIComponent(month)}` : '');
 // Como en la suscripción: el backend puede omitir listas vacías; aquí se rellenan.

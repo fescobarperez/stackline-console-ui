@@ -19,6 +19,7 @@ import { IA_MODELOS, USO } from './lib/features.js';
 const NAV = [
   { id: 'empresas', icon: 'apartment', label: 'Empresas' },
   { id: 'planes', icon: 'workspace_premium', label: 'Planes y módulos' },
+  { id: 'certificadores', icon: 'receipt_long', label: 'Certificadores FEL' },
   // Lo que aún no tiene backend se ve, deshabilitado (ver lib/features.js).
   { id: 'ia', icon: 'smart_toy', label: 'Modelos y agentes', soon: !IA_MODELOS },
   { id: 'uso', icon: 'monitoring', label: 'Uso y costos', soon: !USO },

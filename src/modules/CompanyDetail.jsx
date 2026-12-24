@@ -12,6 +12,7 @@ import StatusBadge, { useStatusLabel } from '../components/StatusBadge.jsx';
 import StatusDialog from '../components/StatusDialog.jsx';
 import EditCompanyDialog from '../components/EditCompanyDialog.jsx';
 import CompanySubscription from '../components/CompanySubscription.jsx';
+import CompanyFel from '../components/CompanyFel.jsx';
 import CompanyPermissions from '../components/CompanyPermissions.jsx';
 import CompanyUsage from '../components/CompanyUsage.jsx';
 import CompanyAgents from '../components/CompanyAgents.jsx';
@@ -128,6 +129,11 @@ export default function CompanyDetail({ session }) {
       <Section title={t('sub.title', 'Plan y módulos')}
         description={t('sub.hint', 'Lo que la empresa puede usar en el ERP y con qué límites.')}>
         <CompanySubscription company={c} operator={op} onChanged={cargar} />
+      </Section>
+
+      <Section title={t('fel.section', 'Certificador FEL')}
+        description={t('fel.sectionHint', 'Con quién certifica y con qué cuenta entra. Por ahora solo se usa para consultar NIT: la certificación sigue simulada.')}>
+        <CompanyFel company={c} operator={op} />
       </Section>
 
       <Section title={t('perm.title', 'Permisos del rol')}

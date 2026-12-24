@@ -7,6 +7,7 @@ import Companies from './modules/Companies.jsx';
 import CompanyCreate from './modules/CompanyCreate.jsx';
 import CompanyDetail from './modules/CompanyDetail.jsx';
 import Plans from './modules/Plans.jsx';
+import Certifiers from './modules/Certifiers.jsx';
 import Usage from './modules/Usage.jsx';
 import Ai from './modules/Ai.jsx';
 import { loadSession, onUnauthorized } from './api/client.js';
@@ -38,6 +39,7 @@ export default function Root() {
         <Route path="/empresas/nueva" element={<CompanyCreate session={session} />} />
         <Route path="/empresas/:id" element={<CompanyDetail session={session} />} />
         <Route path="/planes" element={<Plans session={session} />} />
+        <Route path="/certificadores" element={<Certifiers session={session} />} />
         {USO && <Route path="/uso" element={<Usage session={session} />} />}
         {IA_MODELOS && <Route path="/ia" element={<Ai session={session} />} />}
       </Route>

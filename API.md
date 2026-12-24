@@ -3,9 +3,9 @@
 La implementa **stack-line-services** bajo `/api/platform/*`. Esta consola es
 su único cliente: cualquier cambio aquí se refleja en los dos lados.
 
-Estado del backend: **operadores, empresas, planes/módulos, IA global
-(proveedores, modelos, identidad de Tino, tipos de agente) y agentes de cada
-empresa implementados**. Uso y costos está definido pero sin implementar; la
+Estado del backend: **operadores, empresas, planes/módulos, certificadores FEL,
+IA global (proveedores, modelos, identidad de Tino, tipos de agente) y agentes
+de cada empresa implementados**. Uso y costos está definido pero sin implementar; la
 consola lo tiene apagado (`src/lib/features.js`).
 `usage.aiMessagesThisMonth` llega `null` y el límite de mensajes de IA aún no
 se aplica.
@@ -297,6 +297,82 @@ más frecuente primero (máximo 200 filas).
 pantalla dueña. `roleId` `null` = usuario sin rol. `viaAgent`: la llamada la
 hizo TINO. `rule` es el patrón de la regla del ERP; cuando no empieza por el
 método, la operación es `method` + `rule`.
+
+## Certificadores FEL
+
+Con quién certifica cada empresa sus documentos electrónicos y a quién le
+pregunta el ERP el nombre fiscal de un NIT. El registro es global
+(`fel_certifiers`) y cada empresa usa uno, con su propio ambiente, usuario y
+contraseña (`company_fel_settings`). La empresa solo ve cuál tiene, en
+Facturación → Certificador y emisor; no lo cambia. La serie, la resolución y el
+plazo para anular siguen siendo de la empresa.
+
+Hoy el certificador solo se usa para consultar NIT: la certificación de
+documentos sigue simulada en todas las empresas.
+
+**Secretos.** La contraseña se guarda cifrada con `CREDENTIALS_KEY` (variable
+del servidor) y nunca sale: `hasPassword` dice si hay una guardada.
+
+Roles: `owner` cambia; `owner` y `support` prueban la conexión; todos leen.
+
+#### `GET /api/platform/fel/certifiers`
+```json
+{
+  "certifiers": [{ "id": 1, "code": "digifact", "name": "Digifact",
+                   "testUrl": "https://testnucgt.digifact.com/api",
+                   "prodUrl": "https://nucgt.digifact.com/gt.com.apinuc/api",
+                   "active": true, "companiesCount": 2 }],
+  "certifierCodes": ["digifact"],
+  "credentialsKeyReady": true
+}
+```
+`certifierCodes`: los que el ERP sabe llamar; uno nuevo requiere programar su
+integración. `credentialsKeyReady` `false`: falta `CREDENTIALS_KEY` y no se
+pueden guardar contraseñas.
+
+#### `POST /api/platform/fel/certifiers` (solo `owner`)
+`{ code, name, testUrl, prodUrl }` → `201`. `code` debe estar en
+`certifierCodes`; ya registrado → `409 CERTIFIER_TAKEN`. Las URL van con
+`https`, sin parámetros: por ahí viajan las credenciales (`http` solo hacia la
+propia máquina, para un doble en pruebas).
+
+#### `PATCH /api/platform/fel/certifiers/{id}` (solo `owner`)
+Subconjunto de `{ name, testUrl, prodUrl, active }`. Desactivar uno que alguna
+empresa usa → `409 CERTIFIER_IN_USE`.
+
+#### `GET /api/platform/fel/companies`
+Lista del objeto de abajo, por nombre: las empresas con el módulo `fel` y las
+que tienen un certificador asignado, sin las canceladas.
+
+#### `GET /api/platform/companies/{id}/fel`
+```json
+{
+  "companyId": 2, "companyName": "Madera Viva", "companyCode": "MADERAVIVA", "companyStatus": "active",
+  "moduleEnabled": true,
+  "certifier": { "id": 1, "code": "digifact", "name": "Digifact" },
+  "environment": "pruebas", "username": "USER_TEST", "hasPassword": true,
+  "issuerNit": "44653948", "issuerNitValid": true,
+  "updatedBy": "Fernando Escobar", "updatedAt": "2026-12-23T18:00:00Z"
+}
+```
+`certifier` `null` = sin certificador (modo simulado). `environment`: `pruebas`
+| `produccion`. `issuerNit`: el NIT con que se autentica ante el certificador, el
+de Configuración → Empresa en el ERP o, si está vacío, el del alta. Sin uno
+válido (`issuerNitValid`) no puede autenticarse.
+
+#### `PUT /api/platform/companies/{id}/fel` (solo `owner`)
+```json
+{ "certifierId": 1, "environment": "pruebas", "username": "USER_TEST", "password": "…" }
+```
+→ `200` el mismo objeto que el `GET`. `certifierId` `null` lo quita y borra su
+usuario y su contraseña. Usuario y contraseña pueden quedar pendientes: mientras
+falten, el ERP no consulta NIT. `password` vacía conserva la guardada, salvo que
+cambie el certificador o el ambiente: es otra cuenta y hay que escribirla
+(`400` en `password`). Sin `CREDENTIALS_KEY` → `409 CREDENTIALS_KEY_MISSING`.
+
+#### `POST /api/platform/companies/{id}/fel/test` (`owner`, `support`)
+Autentica con lo guardado, sin certificar nada. Siempre `200`:
+`{ "ok": true, "message": "Conexión correcta con Digifact (pruebas)." }`.
 
 ## Uso y costos
 
