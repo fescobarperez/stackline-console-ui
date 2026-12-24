@@ -8,6 +8,7 @@ import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
 import ToolBrowser from './ToolBrowser.jsx';
+import Switch from './Switch.jsx';
 import { parseDecimal, validateAgent, slugKey } from '../lib/ai.js';
 
 export default function AgentDialog({ agent: existente, models, tools, onClose, onSubmit }) {
@@ -179,10 +180,9 @@ export default function AgentDialog({ agent: existente, models, tools, onClose, 
                   <span className={`badge-m3 ${x.mode === 'write' ? 'warning' : 'neutral'}`}>{x.mode === 'write' ? t('ai.write', 'Escribe') : t('ai.read', 'Lee')}</span>
                   {x.mode === 'write' && st.on && (
                     <div className="tool-write">
-                      <label className="tool-auto">
-                        <input type="checkbox" checked={st.autoApprove} onChange={(e) => setTool(x.name, 'autoApprove', e.target.checked)} />
+                      <Switch className="sm tool-auto" checked={st.autoApprove} onChange={(v) => setTool(x.name, 'autoApprove', v)}>
                         {t('ai.autoApprove', 'Sin revisión de un vendedor')}
-                      </label>
+                      </Switch>
                       <Field label={t('ai.maxAmount', 'Monto máximo (Q)')} error={errors[`tools.${x.name}`]}>
                         <input className="field-input mono" inputMode="decimal" value={st.maxAmount} placeholder={t('ai.noMax', 'Sin tope')}
                           onChange={(e) => setTool(x.name, 'maxAmount', e.target.value)} />

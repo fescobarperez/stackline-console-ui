@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
+import Switch from './Switch.jsx';
 import { parseOrigins, MAX_ORIGINS, DEFAULT_COLOR } from '../lib/web.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -96,20 +97,16 @@ export default function WebChannelDialog({ widget, agents, onClose, onSubmit }) 
         </Field>
       </div>
 
-      <label className="switch-row">
-        <input type="checkbox" checked={f.showPrices} onChange={(e) => setF({ ...f, showPrices: e.target.checked })} />
-        <span>{t('web.showPrices', 'Mostrar precios en el carrito')}
-          <span className="field-hint">{t('web.showPricesHint', 'El panel «Tu cotización» muestra precios y total. Apagado, solo productos y cantidades; el precio llega con el PDF.')}</span>
-        </span>
-      </label>
+      <Switch className="switch-row" checked={f.showPrices} onChange={(v) => setF({ ...f, showPrices: v })}>
+        {t('web.showPrices', 'Mostrar precios en el carrito')}
+        <span className="field-hint">{t('web.showPricesHint', 'El panel «Tu cotización» muestra precios y total. Apagado, solo productos y cantidades; el precio llega con el PDF.')}</span>
+      </Switch>
 
       {!nuevo && (
-        <label className="switch-row">
-          <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />
-          <span>{t('ta.active', 'Encendido')}
-            <span className="field-hint">{t('web.activeHint', 'Apagado, el chat desaparece de la página.')}</span>
-          </span>
-        </label>
+        <Switch className="switch-row" checked={f.active} onChange={(v) => setF({ ...f, active: v })}>
+          {t('ta.active', 'Encendido')}
+          <span className="field-hint">{t('web.activeHint', 'Apagado, el chat desaparece de la página.')}</span>
+        </Switch>
       )}
       {errors._ && <div className="field-error" role="alert" style={{ marginTop: 12 }}>{errors._}</div>}
     </Modal>

@@ -34,8 +34,8 @@ describe('SubscriptionDialog', () => {
   it('activar y quitar módulos se guarda como excepciones; los límites vacíos usan el plan', async () => {
     const onSubmit = vi.fn().mockResolvedValue();
     render(<SubscriptionDialog subscription={sub} plans={plans} modules={modules} onClose={() => {}} onSubmit={onSubmit} />);
-    fireEvent.click(screen.getByRole('checkbox', { name: /Asistente de IA/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Punto de venta/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Asistente de IA/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Punto de venta/ }));
     expect(screen.getByText('Agregado')).toBeInTheDocument();
     expect(screen.getByText('Quitado')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Usuarios activos'), { target: { value: '12' } });
@@ -60,10 +60,10 @@ describe('SubscriptionDialog', () => {
 
   it('cambiar de plan regresa los módulos a los del plan nuevo', () => {
     render(<SubscriptionDialog subscription={sub} plans={plans} modules={modules} onClose={() => {}} onSubmit={() => {}} />);
-    fireEvent.click(screen.getByRole('checkbox', { name: /Punto de venta/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Punto de venta/ }));
     fireEvent.change(screen.getByLabelText('Plan'), { target: { value: '3' } });
-    expect(screen.getByRole('checkbox', { name: /Punto de venta/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /Asistente de IA/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /Base/ })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /Punto de venta/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /Asistente de IA/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /Base/ })).toBeDisabled();
   });
 });

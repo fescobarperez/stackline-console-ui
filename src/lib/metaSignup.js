@@ -6,6 +6,8 @@
 // Requiere VITE_META_APP_ID y VITE_META_CONFIG_ID (configuración de inicio de
 // sesión de tipo «WhatsApp Embedded Signup» en la app de Meta).
 
+import i18n from 'i18next';
+
 const APP_ID = import.meta.env.VITE_META_APP_ID;
 const CONFIG_ID = import.meta.env.VITE_META_CONFIG_ID;
 const SDK = 'https://connect.facebook.net/es_LA/sdk.js';
@@ -24,7 +26,7 @@ function cargarSdk() {
     s.src = SDK;
     s.async = true;
     s.crossOrigin = 'anonymous';
-    s.onerror = () => reject(new Error('No se pudo cargar el SDK de Meta'));
+    s.onerror = () => reject(new Error(i18n.t('metaSignup.sdk', 'No se pudo cargar el SDK de Meta')));
     document.body.appendChild(s);
   });
 }
@@ -34,7 +36,7 @@ function cargarSdk() {
  * Rechaza si el cliente la cierra o no termina.
  */
 export async function startEmbeddedSignup() {
-  if (!metaSignupConfigured()) throw new Error('Falta VITE_META_APP_ID o VITE_META_CONFIG_ID');
+  if (!metaSignupConfigured()) throw new Error(i18n.t('metaSignup.config', 'Falta VITE_META_APP_ID o VITE_META_CONFIG_ID'));
   const FB = await cargarSdk();
   let ids = null;
   const escuchar = (e) => {
@@ -47,7 +49,7 @@ export async function startEmbeddedSignup() {
   window.addEventListener('message', escuchar);
   try {
     const code = await new Promise((resolve, reject) => {
-      FB.login((r) => (r.authResponse?.code ? resolve(r.authResponse.code) : reject(new Error('Registro cancelado'))), {
+      FB.login((r) => (r.authResponse?.code ? resolve(r.authResponse.code) : reject(new Error(i18n.t('metaSignup.cancelled', 'Registro cancelado')))), {
         config_id: CONFIG_ID,
         response_type: 'code',
         override_default_response_type: true,
@@ -56,7 +58,7 @@ export async function startEmbeddedSignup() {
     });
     // El evento con los ids llega por postMessage, a veces después del callback.
     for (let i = 0; i < 20 && !ids; i += 1) await new Promise((r) => setTimeout(r, 150)); // eslint-disable-line no-await-in-loop
-    if (!ids) throw new Error('Meta no devolvió el número registrado');
+    if (!ids) throw new Error(i18n.t('metaSignup.noNumber', 'Meta no devolvió el número registrado'));
     return { signupCode: code, ...ids };
   } finally {
     window.removeEventListener('message', escuchar);

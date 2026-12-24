@@ -17,6 +17,7 @@ import WhatsAppConnectDialog from './WhatsAppConnectDialog.jsx';
 import ChannelToolsDialog from './ChannelToolsDialog.jsx';
 import { useToast } from './Toast.jsx';
 import { useConfirm } from './ConfirmDialog.jsx';
+import Switch from './Switch.jsx';
 import {
   getCompanyAgents, saveCompanyAiPolicy, createCompanyAgent, updateCompanyAgent, archiveCompanyAgent,
   listAgentInstructions, createAgentInstructions, activateAgentInstructions, clearAgentInstructions, saveAgentPlaybook,
@@ -126,7 +127,7 @@ export default function CompanyAgents({ company, operator }) {
 
       <div className="head-actions" style={{ margin: '16px 0 8px' }}>
         {archivados.length > 0 && (
-          <label className="switch-inline"><input type="checkbox" checked={verArchivados} onChange={(e) => setVerArchivados(e.target.checked)} /> {t('ai.showArchived', 'Ver archivados')}</label>
+          <Switch className="sm" checked={verArchivados} onChange={setVerArchivados}>{t('ai.showArchived', 'Ver archivados')}</Switch>
         )}
         {owner && <Button icon="plus" onClick={() => setDlg('new')}>{t('ta.new', 'Nuevo agente')}</Button>}
       </div>

@@ -12,6 +12,8 @@ import VersionsDialog from '../components/VersionsDialog.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
 import { SearchBox, Pager } from '../components/ListControls.jsx';
+import Section from '../components/SectionPanel.jsx';
+import Switch from '../components/Switch.jsx';
 import { filterItems, pageOf } from '../lib/toolFilter.js';
 import {
   getAiCatalog, listAgents, createModel, updateModel, updateAgent, createAgentType, archiveAgentType, restoreAgentType,
@@ -23,21 +25,6 @@ import { fmtDate, fmtInt } from '../lib/fmt.js';
 const MODELOS_POR_PAGINA = 8;
 
 const precio = (v) => (v == null ? '—' : `US$ ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`);
-
-function Section({ title, description, action, children }) {
-  return (
-    <section className="section section-panel">
-      <div className="section-heading">
-        <div>
-          <h2 className="section-title">{title}</h2>
-          {description && <div className="section-description">{description}</div>}
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 export default function Ai({ session }) {
   const { t } = useTranslation();
@@ -105,7 +92,7 @@ export default function Ai({ session }) {
   const pm = pageOf(modelos, mpage, MODELOS_POR_PAGINA);
 
   return (
-    <div className="page ai-page" style={{ maxWidth: 1100 }}>
+    <div className="page" style={{ maxWidth: 1100 }}>
       <div className="page-head">
         <div>
           <h1 className="page-title">{t('ai.title', 'Modelos y agentes')}</h1>
@@ -231,7 +218,7 @@ export default function Ai({ session }) {
           description={t('ai.typesHint', 'El rol de cada agente: su prompt, las herramientas que puede usar y sus modelos por defecto. Cada empresa crea sus agentes a partir de un tipo y puede quitarles herramientas, cambiar el modelo y darles instrucciones.')}
           action={<div className="head-actions">
             {agents.some((a) => a.archived) && (
-              <label className="switch-inline"><input type="checkbox" checked={archivados} onChange={(e) => setArchivados(e.target.checked)} /> {t('ai.showArchived', 'Ver archivados')}</label>
+              <Switch className="sm" checked={archivados} onChange={setArchivados}>{t('ai.showArchived', 'Ver archivados')}</Switch>
             )}
             {owner && <Button icon="plus" onClick={() => setDlg({ newAgent: true })}>{t('ai.newType', 'Nuevo tipo de agente')}</Button>}
           </div>}>

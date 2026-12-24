@@ -1,9 +1,11 @@
 // Modal base (markup .modal de global.css): se cierra con Escape o tocando
 // fuera, y devuelve el foco a quien lo abrió.
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import Icon from './Icon.jsx';
 
 export default function Modal({ title, onClose, children, footer, size = 'modal-sm', busy = false }) {
+  const { t } = useTranslation();
   const ref = useRef(null);
   useEffect(() => {
     const previo = document.activeElement;
@@ -17,7 +19,7 @@ export default function Modal({ title, onClose, children, footer, size = 'modal-
       <div className={`modal ${size}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="modal-head">
           <h3>{title}</h3>
-          <button type="button" className="icon-btn modal-close" aria-label="Cerrar" onClick={onClose} disabled={busy}>
+          <button type="button" className="icon-btn modal-close" aria-label={t('common.close', 'Cerrar')} onClick={onClose} disabled={busy}>
             <Icon name="close" size={20} />
           </button>
         </div>

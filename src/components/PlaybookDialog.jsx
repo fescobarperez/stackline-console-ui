@@ -7,6 +7,7 @@ import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
 import Icon from './Icon.jsx';
+import Switch from './Switch.jsx';
 import { normalizePlaybook, validatePlaybook, parseDecimal, slugKey, imageWarnings, effectiveConfirmations } from '../lib/ai.js';
 
 const txt = (v) => (v == null ? '' : String(v));
@@ -162,17 +163,15 @@ export default function PlaybookDialog({ playbook, chatModel = null, imageModel 
           <textarea className="field-input" rows={3} value={lim.fuera_de_alcance} onChange={(e) => setLim({ ...lim, fuera_de_alcance: e.target.value })} />
         </Field>
       </div>
-      <label className="switch-row">
-        <input type="checkbox" checked={lim.puede_ofrecer_descuentos} onChange={(e) => setLim({ ...lim, puede_ofrecer_descuentos: e.target.checked })} />
-        <span>{t('pb.discounts', 'Puede ofrecer descuentos')}</span>
-      </label>
+      <Switch className="switch-row" checked={lim.puede_ofrecer_descuentos} onChange={(v) => setLim({ ...lim, puede_ofrecer_descuentos: v })}>
+        {t('pb.discounts', 'Puede ofrecer descuentos')}
+      </Switch>
 
       <h4 className="subsection-title" style={{ margin: '20px 0 4px' }}>{t('pb.images', 'Fotos e imágenes de ejemplo')}</h4>
       <p className="field-hint" style={{ margin: '0 0 8px' }}>{t('pb.imagesHint', 'Solo en WhatsApp. El agente lee las fotos para cotizar (no las guarda) y, si se activa, le muestra al cliente cómo quedaría lo que cotiza sobre su foto.')}</p>
-      <label className="switch-row">
-        <input type="checkbox" checked={img.aceptar} onChange={(e) => setImg({ ...img, aceptar: e.target.checked, generar_renders: e.target.checked && img.generar_renders })} />
-        <span>{t('pb.acceptPhotos', 'Acepta fotos del cliente')}</span>
-      </label>
+      <Switch className="switch-row" checked={img.aceptar} onChange={(v) => setImg({ ...img, aceptar: v, generar_renders: v && img.generar_renders })}>
+        {t('pb.acceptPhotos', 'Acepta fotos del cliente')}
+      </Switch>
       {img.aceptar && (
         <div className="form-grid" style={{ marginTop: 12 }}>
           <Field label={t('pb.photosPerTurn', 'Fotos que lee por mensaje')} error={errors['imagenes.max_por_turno']}
@@ -181,10 +180,10 @@ export default function PlaybookDialog({ playbook, chatModel = null, imageModel 
           </Field>
         </div>
       )}
-      <label className="switch-row" style={{ marginTop: 12 }}>
-        <input type="checkbox" checked={img.generar_renders} disabled={!img.aceptar} onChange={(e) => setImg({ ...img, generar_renders: e.target.checked })} />
-        <span>{t('pb.renders', 'Hace imágenes de ejemplo')}<span className="field-hint">{t('pb.rendersHint', 'Antes de la primera pide todos los datos del diseño. Solo muestra lo que se cotiza.')}</span></span>
-      </label>
+      <Switch className="switch-row" style={{ marginTop: 12 }} checked={img.generar_renders} disabled={!img.aceptar} onChange={(v) => setImg({ ...img, generar_renders: v })}>
+        {t('pb.renders', 'Hace imágenes de ejemplo')}
+        <span className="field-hint">{t('pb.rendersHint', 'Antes de la primera pide todos los datos del diseño. Solo muestra lo que se cotiza.')}</span>
+      </Switch>
       {errors['imagenes.generar_renders'] && <div className="field-error" role="alert">{errors['imagenes.generar_renders']}</div>}
       {img.generar_renders && (
         <div className="form-grid" style={{ marginTop: 12 }}>
@@ -221,18 +220,16 @@ export default function PlaybookDialog({ playbook, chatModel = null, imageModel 
           </select>
         </Field>
       </div>
-      <label className="switch-row" style={{ marginTop: 12 }}>
-        <input type="checkbox" checked={estilo.repetir_resumen} onChange={(e) => setEstilo({ ...estilo, repetir_resumen: e.target.checked })} />
-        <span>{t('pb.styleRepeat', 'Repite el resumen de lo cotizado en cada mensaje')}<span className="field-hint">{t('pb.styleRepeatHint', 'Apagado: el resumen va una vez, antes de enviar o si el cliente lo pide.')}</span></span>
-      </label>
-      <label className="switch-row">
-        <input type="checkbox" checked={estilo.un_tema} onChange={(e) => setEstilo({ ...estilo, un_tema: e.target.checked })} />
-        <span>{t('pb.styleOneTopic', 'Un tema y una pregunta por mensaje')}</span>
-      </label>
-      <label className="switch-row">
-        <input type="checkbox" checked={estilo.sin_listas} onChange={(e) => setEstilo({ ...estilo, sin_listas: e.target.checked })} />
-        <span>{t('pb.styleNoLists', 'Sin listas ni viñetas')}</span>
-      </label>
+      <Switch className="switch-row" style={{ marginTop: 12 }} checked={estilo.repetir_resumen} onChange={(v) => setEstilo({ ...estilo, repetir_resumen: v })}>
+        {t('pb.styleRepeat', 'Repite el resumen de lo cotizado en cada mensaje')}
+        <span className="field-hint">{t('pb.styleRepeatHint', 'Apagado: el resumen va una vez, antes de enviar o si el cliente lo pide.')}</span>
+      </Switch>
+      <Switch className="switch-row" checked={estilo.un_tema} onChange={(v) => setEstilo({ ...estilo, un_tema: v })}>
+        {t('pb.styleOneTopic', 'Un tema y una pregunta por mensaje')}
+      </Switch>
+      <Switch className="switch-row" checked={estilo.sin_listas} onChange={(v) => setEstilo({ ...estilo, sin_listas: v })}>
+        {t('pb.styleNoLists', 'Sin listas ni viñetas')}
+      </Switch>
       <div className="form-grid" style={{ marginTop: 12 }}>
         <Field label={t('pb.styleNotes', 'Otras indicaciones de estilo')} hint={t('pb.styleNotesHint', 'Opcional. Por ejemplo: «Saluda por el nombre», «Usa usted».')} span2>
           <textarea className="field-input" rows={2} value={estilo.instrucciones} onChange={(e) => setEstilo({ ...estilo, instrucciones: e.target.value })} />
@@ -241,10 +238,10 @@ export default function PlaybookDialog({ playbook, chatModel = null, imageModel 
 
       <h4 className="subsection-title" style={{ margin: '20px 0 4px' }}>{t('pb.confirm', 'Confirmaciones')}</h4>
       <p className="field-hint" style={{ margin: '0 0 8px' }}>{t('pb.confirmHint', 'Qué pregunta el agente antes de seguir. Menos preguntas hacen la conversación más ágil; las que comprometen al cliente conviene dejarlas.')}</p>
-      <label className="switch-row">
-        <input type="checkbox" checked={conf.repreguntar_datos} onChange={(e) => setConf({ ...conf, repreguntar_datos: e.target.checked })} />
-        <span>{t('pb.confirmData', 'Repregunta lo que el cliente ya dijo')}<span className="field-hint">{t('pb.confirmDataHint', 'Apagado: si dice «azul», se anota azul y sigue.')}</span></span>
-      </label>
+      <Switch className="switch-row" checked={conf.repreguntar_datos} onChange={(v) => setConf({ ...conf, repreguntar_datos: v })}>
+        {t('pb.confirmData', 'Repregunta lo que el cliente ya dijo')}
+        <span className="field-hint">{t('pb.confirmDataHint', 'Apagado: si dice «azul», se anota azul y sigue.')}</span>
+      </Switch>
       <div className="form-grid" style={{ marginTop: 12 }}>
         <Field label={t('pb.confirmPhoto', 'Medidas estimadas de una foto')} error={errors['confirmaciones.medidas_foto']}>
           <select className="field-input" value={conf.medidas_foto} onChange={(e) => setConf({ ...conf, medidas_foto: e.target.value })}>
@@ -260,22 +257,21 @@ export default function PlaybookDialog({ playbook, chatModel = null, imageModel 
           </select>
         </Field>
       </div>
-      <label className="switch-row" style={{ marginTop: 12 }}>
-        <input type="checkbox" checked={conf.enviar} onChange={(e) => setConf({ ...conf, enviar: e.target.checked })} />
-        <span>{t('pb.confirmSend', 'Pide confirmación antes de enviar la cotización')}<span className="field-hint">{t('pb.confirmSendHint', 'Un solo resumen con todo y una pregunta. Recomendado.')}</span></span>
-      </label>
-      <label className="switch-row">
-        <input type="checkbox" checked={conf.aprobar_texto} onChange={(e) => setConf({ ...conf, aprobar_texto: e.target.checked })} />
-        <span>{t('pb.confirmApprove', 'Pide confirmación para aprobar por texto')}<span className="field-hint">{t('pb.confirmApproveHint', 'Repite número y total. Recomendado: es un compromiso de compra.')}</span></span>
-      </label>
-      <label className="switch-row">
-        <input type="checkbox" checked={conf.rechazar_texto} onChange={(e) => setConf({ ...conf, rechazar_texto: e.target.checked })} />
-        <span>{t('pb.confirmReject', 'Pide confirmación para rechazar por texto')}</span>
-      </label>
-      <label className="switch-row">
-        <input type="checkbox" checked={conf.reabrir} onChange={(e) => setConf({ ...conf, reabrir: e.target.checked })} />
-        <span>{t('pb.confirmReopen', 'Pregunta antes de reabrir una cotización enviada')}<span className="field-hint">{t('pb.confirmReopenHint', 'Apagado: que el cliente pida cambiarla ya es su confirmación.')}</span></span>
-      </label>
+      <Switch className="switch-row" style={{ marginTop: 12 }} checked={conf.enviar} onChange={(v) => setConf({ ...conf, enviar: v })}>
+        {t('pb.confirmSend', 'Pide confirmación antes de enviar la cotización')}
+        <span className="field-hint">{t('pb.confirmSendHint', 'Un solo resumen con todo y una pregunta. Recomendado.')}</span>
+      </Switch>
+      <Switch className="switch-row" checked={conf.aprobar_texto} onChange={(v) => setConf({ ...conf, aprobar_texto: v })}>
+        {t('pb.confirmApprove', 'Pide confirmación para aprobar por texto')}
+        <span className="field-hint">{t('pb.confirmApproveHint', 'Repite número y total. Recomendado: es un compromiso de compra.')}</span>
+      </Switch>
+      <Switch className="switch-row" checked={conf.rechazar_texto} onChange={(v) => setConf({ ...conf, rechazar_texto: v })}>
+        {t('pb.confirmReject', 'Pide confirmación para rechazar por texto')}
+      </Switch>
+      <Switch className="switch-row" checked={conf.reabrir} onChange={(v) => setConf({ ...conf, reabrir: v })}>
+        {t('pb.confirmReopen', 'Pregunta antes de reabrir una cotización enviada')}
+        <span className="field-hint">{t('pb.confirmReopenHint', 'Apagado: que el cliente pida cambiarla ya es su confirmación.')}</span>
+      </Switch>
       <div className="form-grid" style={{ marginTop: 12 }}>
         <Field label={t('pb.confirmNotes', 'Otras indicaciones sobre confirmaciones')} hint={t('pb.confirmNotesHint', 'Opcional. Por ejemplo: «No preguntes el color dos veces».')} span2>
           <textarea className="field-input" rows={2} value={conf.instrucciones} onChange={(e) => setConf({ ...conf, instrucciones: e.target.value })} />
@@ -301,10 +297,9 @@ export default function PlaybookDialog({ playbook, chatModel = null, imageModel 
             <Field label={t('pb.dataHintLabel', 'Pista para el agente')}>
               <input className="field-input" value={d.descripcion || ''} onChange={(e) => setDato(i, 'descripcion', e.target.value)} />
             </Field>
-            <label className="pb-optional">
-              <input type="checkbox" checked={Boolean(d.opcional)} onChange={(e) => setDato(i, 'opcional', e.target.checked)} />
+            <Switch className="sm pb-optional" checked={d.opcional} onChange={(v) => setDato(i, 'opcional', v)}>
               {t('pb.optional', 'Opcional')}
-            </label>
+            </Switch>
             <button type="button" className="icon-btn" aria-label={t('pb.remove', 'Quitar {{d}}', { d: d.etiqueta || '' })} onClick={() => setDatos((xs) => xs.filter((_, j) => j !== i))}>
               <Icon name="delete" size={20} />
             </button>

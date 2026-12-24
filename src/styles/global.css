@@ -1012,6 +1012,65 @@ select.input option {
 /* ===== Utility ===== */
 .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+/* ===== Interruptor elástico (Switch.jsx) =====
+   La bolita no se traslada: se mueven sus dos bordes. El de adelante sale
+   primero y el de atrás lo alcanza después, así se estira en el camino y
+   aterriza redonda. Cada estado define cuál borde va adelante. */
+label.switch {
+  --sw-w: 44px; --sw-h: 26px;
+  position: relative;
+  display: inline-flex; align-items: center; gap: 12px;
+  vertical-align: middle;
+  /* Que lo que se pulsa sea el interruptor con su texto, no toda la fila. */
+  width: fit-content; max-width: 100%;
+  cursor: pointer;
+  font: 400 14px/20px var(--font-sans); letter-spacing: .25px;
+  color: var(--md-sys-color-on-surface);
+}
+/* Para tablas y filas densas. */
+label.switch.sm { --sw-w: 36px; --sw-h: 22px; gap: 8px; }
+.switch-text { min-width: 0; }
+/* El checkbox real queda encima, invisible: recibe el clic y el foco. */
+.switch .switch-input {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%;
+  margin: 0; padding: 0; border: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.switch-track {
+  position: relative;
+  flex: 0 0 var(--sw-w); height: var(--sw-h);
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-outline);
+  transition: background var(--dur-medium) var(--ease-standard);
+}
+.switch-thumb {
+  /* Distancia al borde lejano: ancho del riel menos bolita y margen. */
+  --sw-lejos: calc(var(--sw-w) - var(--sw-h) + 3px);
+  position: absolute; top: 3px; bottom: 3px; left: 3px; right: var(--sw-lejos);
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--elev-1);
+  --adelante: .2s cubic-bezier(.3, 0, .2, 1);
+  --atras: .38s cubic-bezier(.4, 0, .2, 1.25) .06s;
+  transition: left var(--adelante), right var(--atras), background var(--dur-short) var(--ease-standard);
+}
+.switch-input:checked + .switch-track { background: var(--md-sys-color-primary); }
+.switch-input:checked + .switch-track .switch-thumb {
+  left: var(--sw-lejos); right: 3px;
+  background: var(--md-sys-color-on-primary);
+  transition: right var(--adelante), left var(--atras), background var(--dur-short) var(--ease-standard);
+}
+/* Al mantenerlo pulsado ya se asoma hacia el otro lado. */
+.switch:active .switch-input:enabled:not(:checked) + .switch-track .switch-thumb { right: calc(var(--sw-lejos) - 5px); }
+.switch:active .switch-input:enabled:checked + .switch-track .switch-thumb { left: calc(var(--sw-lejos) - 5px); }
+.switch-input:focus-visible + .switch-track { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.switch:has(.switch-input:disabled) { cursor: not-allowed; opacity: .38; }
+@media (prefers-reduced-motion: reduce) {
+  .switch-track, .switch-thumb, .switch-input:checked + .switch-track .switch-thumb { transition: none; }
+}
+
 .row { display: flex; align-items: center; gap: 8px; }
 .between { display: flex; justify-content: space-between; align-items: center; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

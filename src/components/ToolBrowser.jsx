@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchBox, Pager } from './ListControls.jsx';
+import Switch from './Switch.jsx';
 import { filterTools, pageOf } from '../lib/toolFilter.js';
 
 export default function ToolBrowser({ tools, isSelected, renderItem, pageSize = 6, className = 'tool-list' }) {
@@ -24,10 +25,9 @@ export default function ToolBrowser({ tools, isSelected, renderItem, pageSize = 
       <div className="tool-browser-bar">
         <SearchBox value={q} onChange={setQ} placeholder={t('tools.search', 'Buscar herramienta…')} />
         {isSelected && (
-          <label className="switch-inline">
-            <input type="checkbox" checked={soloElegidas} onChange={(e) => setSoloElegidas(e.target.checked)} />
+          <Switch className="sm" checked={soloElegidas} onChange={setSoloElegidas}>
             {t('tools.onlySelected', 'Solo las elegidas ({{n}})', { n: elegidas })}
-          </label>
+          </Switch>
         )}
       </div>
       {filtradas.length === 0

@@ -17,7 +17,7 @@ describe('claves de i18n', () => {
   it('cada t() usado en el código existe en es', () => {
     const faltan = [];
     for (const f of archivos(join(__dirname, '..'))) {
-      for (const [, k] of readFileSync(f, 'utf8').matchAll(/\bt\(\s*'([a-zA-Z0-9_.]+)'/g)) {
+      for (const [, k] of readFileSync(f, 'utf8').matchAll(/\b(?:i18n\.)?t\(\s*'([a-zA-Z0-9_.]+)'/g)) {
         if (typeof get(es, k) !== 'string') faltan.push(`${k} (${f})`);
       }
     }

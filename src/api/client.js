@@ -1,6 +1,8 @@
 // Cliente HTTP de la consola. Habla con stack-line-services (/api/platform/*),
 // con el contrato de API.md. En desarrollo Vite reenvía /api al backend.
 
+import i18n from 'i18next';
+
 const TOKEN_KEY = 'gestion_token';
 const SESSION_KEY = 'gestion_session';
 const LOGIN_PATH = '/api/platform/auth/login';
@@ -28,7 +30,8 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
-    this.fields = fields || {};
+    // Sin errores por campo queda en null: los diálogos muestran entonces el mensaje general.
+    this.fields = fields && Object.keys(fields).length ? fields : null;
   }
 }
 
@@ -50,7 +53,7 @@ async function send(method, path, body) {
       body: body != null ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'No se pudo conectar con el servidor. Verifica que stack-line-services esté activo.');
+    throw new ApiError(0, i18n.t('errors.network', 'No se pudo conectar con el servidor. Verifica que stack-line-services esté activo.'));
   }
   let data = null;
   if (res.status !== 204) {
@@ -66,7 +69,7 @@ export async function request(path, { method = 'GET', body } = {}) {
     clearSession();
     listeners.forEach((fn) => fn());
   }
-  throw new ApiError(status, data?.message || 'Error inesperado', { code: data?.code, fields: data?.fields });
+  throw new ApiError(status, data?.message || i18n.t('errors.unexpected', 'Error inesperado'), { code: data?.code, fields: data?.fields });
 }
 
 export const api = {

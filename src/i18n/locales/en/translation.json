@@ -264,7 +264,8 @@
     "submit": "Create company",
     "subtitle": "It is created with its establishment, one branch and the administrator user.",
     "title": "New company",
-    "view": "View company"
+    "view": "View company",
+    "currencyUsd": "USD · US dollar"
   },
   "detail": {
     "access": "Access",
@@ -328,6 +329,7 @@
   },
   "nav": {
     "bitacora": "Audit log",
+    "certificadores": "FEL certifiers",
     "empresas": "Companies",
     "ia": "Models and agents",
     "planes": "Plans and modules",
@@ -857,5 +859,100 @@
     "summary_one": "{{count}} time in the last {{days}} days",
     "title": "Role permissions",
     "viaAgent": "Via TINO"
+  },
+  "fel": {
+    "account": "Account",
+    "active": "Active",
+    "activeHint": "When inactive it can't be assigned. It can't be deactivated while a company uses it.",
+    "assign": "Assign",
+    "certifier": "Certifier",
+    "certifiers": "Certifiers",
+    "certifiersHint": "The ones the ERP knows how to call, with the address of each environment. Credentials belong to each company.",
+    "change": "Change",
+    "codeHint": "Only the ones the system knows how to call.",
+    "companiesEmpty": "No company has FEL invoicing in its plan.",
+    "companiesHint": "Those with FEL invoicing in their plan or with a certifier already assigned.",
+    "companiesN": "{{count}} companies",
+    "companiesN_one": "{{count}} company",
+    "companyRemoved": "Certifier removed",
+    "companyTitle": "Certifier for {{name}}",
+    "edit": "Certifier {{name}}",
+    "empty": "No certifiers registered yet.",
+    "env": {
+      "produccion": "Production",
+      "pruebas": "Sandbox"
+    },
+    "environment": "Environment",
+    "err": {
+      "required": "Required",
+      "url": "Valid https address, without parameters"
+    },
+    "inactive": "Inactive",
+    "issuerNit": "NIT it signs in with",
+    "lastChange": "Last change",
+    "loginAs": "Signs in as {{user}}",
+    "name": "Name",
+    "new": "New certifier",
+    "nitHelp": "Without a valid NIT it can't sign in to the certifier. Fix it in the ERP, under Settings → Company.",
+    "noCodes": "All certifiers the system can call are already registered. A new one needs its integration to be coded.",
+    "noKey": "The server has no CREDENTIALS_KEY: a certifier can be assigned, but its password can't be saved.",
+    "noKeyShort": "The server has no CREDENTIALS_KEY: it can't be saved.",
+    "noModule": "Its plan doesn't include FEL invoicing: until it does, the ERP won't use the certifier.",
+    "noModuleShort": "No FEL in its plan",
+    "noneActive": "There are no active certifiers to assign.",
+    "noneHint": "The ERP can't look up the name behind a NIT for this company.",
+    "onlyNit": "For now the certifier is only used to look up the name behind a NIT. Document certification is still simulated for every company.",
+    "password": "Password",
+    "passwordHint": "It is stored encrypted and never shown again.",
+    "passwordKeep": "There is one saved. Leave it empty to keep it.",
+    "passwordOther": "The saved one belongs to another account: enter this one's.",
+    "passwordSaved": "Saved",
+    "prodUrl": "Production address",
+    "remove": "Remove certifier",
+    "removeHint": "The company stops looking up NITs, and the saved username and password are deleted.",
+    "saved": "Certifier saved",
+    "section": "FEL certifier",
+    "sectionHint": "Who certifies for it and which account it signs in with. For now it is only used to look up NITs: certification is still simulated.",
+    "state": {
+      "incomplete": "Missing credentials",
+      "nit": "Missing a valid NIT",
+      "none": "No certifier",
+      "ready": "Configured"
+    },
+    "subtitle": "Who certifies each company's electronic documents and with which account.",
+    "test": "Test connection",
+    "testShort": "Test",
+    "testUrl": "Sandbox address",
+    "testing": "Testing…",
+    "title": "FEL certifiers",
+    "username": "Username",
+    "usernameHint": "The one the certifier gave the company."
+  },
+  "table": {
+    "view": "View",
+    "edit": "Edit",
+    "delete": "Delete",
+    "refresh": "Refresh",
+    "sort": "Sort",
+    "selectRow": "Select row",
+    "selectAll": "Select all",
+    "actions": "Actions",
+    "rowsPerPage": "Rows per page",
+    "first": "First page",
+    "prev": "Previous page",
+    "next": "Next page",
+    "last": "Last page",
+    "noSort": "Unsorted",
+    "of": "of"
+  },
+  "errors": {
+    "network": "Could not connect to the server. Check that stack-line-services is running.",
+    "unexpected": "Unexpected error"
+  },
+  "metaSignup": {
+    "sdk": "Could not load the Meta SDK",
+    "config": "VITE_META_APP_ID or VITE_META_CONFIG_ID is missing",
+    "cancelled": "Sign-up cancelled",
+    "noNumber": "Meta did not return the registered number"
   }
 }

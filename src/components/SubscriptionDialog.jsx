@@ -6,6 +6,7 @@ import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
 import LimitsFields from './LimitsFields.jsx';
+import Switch from './Switch.jsx';
 import { BASE, LIMIT_KEYS, effectiveModules, parseLimit, parsePrice } from '../lib/plans.js';
 import { fmtGtq } from '../lib/fmt.js';
 
@@ -102,13 +103,11 @@ export default function SubscriptionDialog({ subscription, plans, modules, onClo
           const fuente = etiqueta(m.code);
           const excepcion = (overrides.enabled.includes(m.code) || overrides.disabled.includes(m.code));
           return (
-            <label key={m.code} className={`module-check ${activo ? 'on' : ''}`}>
-              <input type="checkbox" checked={activo} disabled={m.alwaysOn} onChange={() => toggle(m.code)} aria-describedby={`src-${m.code}`} />
-              <span>
-                <span className="module-check-name">{m.name}</span>
-                <span id={`src-${m.code}`} className={`module-src ${excepcion ? 'override' : ''}`}>{fuente}</span>
-              </span>
-            </label>
+            <Switch key={m.code} className={`module-check ${activo ? 'on' : ''}`} checked={activo} disabled={m.alwaysOn}
+              onChange={() => toggle(m.code)} aria-describedby={`src-${m.code}`}>
+              <span className="module-check-name">{m.name}</span>
+              <span id={`src-${m.code}`} className={`module-src ${excepcion ? 'override' : ''}`}>{fuente}</span>
+            </Switch>
           );
         })}
       </div>

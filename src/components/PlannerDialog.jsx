@@ -8,6 +8,7 @@ import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
 import Icon from './Icon.jsx';
+import Switch from './Switch.jsx';
 import { parseOrigins, MAX_ORIGINS } from '../lib/web.js';
 import {
   DEFAULT_ACCENT, FIT, RETENTION, OPTIONS, COMPARE, LANGS, MAX_TYPES, MAX_CATEGORIES, MAX_WORDS, WORD_MAX, DEFAULT_CATALOG_WORDS,
@@ -181,12 +182,10 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
         </Field>
       </div>
 
-      <label className="switch-row">
-        <input type="checkbox" checked={f.chatCatalog} onChange={(e) => setF({ ...f, chatCatalog: e.target.checked })} />
-        <span>{t('pln.chatCatalog', 'Mostrar el catálogo en el chat')}
-          <span className="field-hint">{t('pln.chatCatalogHint', 'Al planificar con chat o desde una imagen, el catálogo aparece filtrado cuando el visitante pregunta qué opciones tienen o nombra un producto, y se cierra solo cuando ya no hace falta.')}</span>
-        </span>
-      </label>
+      <Switch className="switch-row" checked={f.chatCatalog} onChange={(v) => setF({ ...f, chatCatalog: v })}>
+        {t('pln.chatCatalog', 'Mostrar el catálogo en el chat')}
+        <span className="field-hint">{t('pln.chatCatalogHint', 'Al planificar con chat o desde una imagen, el catálogo aparece filtrado cuando el visitante pregunta qué opciones tienen o nombra un producto, y se cierra solo cuando ya no hace falta.')}</span>
+      </Switch>
       {f.chatCatalog && (
         <Field label={t('pln.catalogWords', 'Frases que lo abren al enviar')} error={errors.catalogWords}
           hint={t('pln.catalogWordsHint', 'Una por línea. Al escribir una, el catálogo se abre filtrado por lo demás que escribió. Tino también lo abre al enviar si tiene la herramienta planificador.catalogo.')}>
@@ -265,12 +264,10 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
       </div>
 
       {!nuevo && (
-        <label className="switch-row">
-          <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />
-          <span>{t('ta.active', 'Encendido')}
-            <span className="field-hint">{t('pln.activeHint', 'Apagado, el planificador desaparece de la página.')}</span>
-          </span>
-        </label>
+        <Switch className="switch-row" checked={f.active} onChange={(v) => setF({ ...f, active: v })}>
+          {t('ta.active', 'Encendido')}
+          <span className="field-hint">{t('pln.activeHint', 'Apagado, el planificador desaparece de la página.')}</span>
+        </Switch>
       )}
       {errors._ && <div className="field-error" role="alert" style={{ marginTop: 12 }}>{errors._}</div>}
     </Modal>

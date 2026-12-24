@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
+import Switch from './Switch.jsx';
 import { parseDecimal, validateModel } from '../lib/ai.js';
 
 const txt = (v) => (v == null ? '' : String(v));
@@ -27,7 +28,7 @@ export default function ModelDialog({ model, providers, onClose, onSubmit }) {
   });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const num = t('ai.err.number', 'Número mayor o igual a 0');
 
   const guardar = async () => {
@@ -82,22 +83,21 @@ export default function ModelDialog({ model, providers, onClose, onSubmit }) {
         </Field>
       </div>
       <p className="field-hint">{t('ai.priceHint', 'Un cambio de precio aplica a las llamadas nuevas: lo ya registrado conserva su costo.')}</p>
-      <label className="switch-row">
-        <input type="checkbox" checked={f.supportsTools} onChange={set('supportsTools')} />
-        <span>{t('ai.supportsTools', 'Usa herramientas')}<span className="field-hint">{t('ai.supportsToolsHint', 'Necesario para un agente que consulta o escribe en el ERP.')}</span></span>
-      </label>
-      <label className="switch-row" style={{ marginTop: 12 }}>
-        <input type="checkbox" checked={f.supportsCache} onChange={set('supportsCache')} />
-        <span>{t('ai.supportsCache', 'Cachea la entrada')}</span>
-      </label>
-      <label className="switch-row" style={{ marginTop: 12 }}>
-        <input type="checkbox" checked={f.supportsVision} onChange={set('supportsVision')} />
-        <span>{t('ai.supportsVision', 'Lee imágenes')}<span className="field-hint">{t('ai.supportsVisionHint', 'Necesario para que el agente entienda las fotos que manda el cliente.')}</span></span>
-      </label>
-      <label className="switch-row" style={{ marginTop: 12 }}>
-        <input type="checkbox" checked={f.generatesImages} onChange={set('generatesImages')} />
-        <span>{t('ai.generatesImages', 'Edita imágenes')}<span className="field-hint">{t('ai.generatesImagesHint', 'Para las imágenes de ejemplo que el agente hace sobre la foto del cliente.')}</span></span>
-      </label>
+      <Switch className="switch-row" checked={f.supportsTools} onChange={(v) => setF({ ...f, supportsTools: v })}>
+        {t('ai.supportsTools', 'Usa herramientas')}
+        <span className="field-hint">{t('ai.supportsToolsHint', 'Necesario para un agente que consulta o escribe en el ERP.')}</span>
+      </Switch>
+      <Switch className="switch-row" style={{ marginTop: 12 }} checked={f.supportsCache} onChange={(v) => setF({ ...f, supportsCache: v })}>
+        {t('ai.supportsCache', 'Cachea la entrada')}
+      </Switch>
+      <Switch className="switch-row" style={{ marginTop: 12 }} checked={f.supportsVision} onChange={(v) => setF({ ...f, supportsVision: v })}>
+        {t('ai.supportsVision', 'Lee imágenes')}
+        <span className="field-hint">{t('ai.supportsVisionHint', 'Necesario para que el agente entienda las fotos que manda el cliente.')}</span>
+      </Switch>
+      <Switch className="switch-row" style={{ marginTop: 12 }} checked={f.generatesImages} onChange={(v) => setF({ ...f, generatesImages: v })}>
+        {t('ai.generatesImages', 'Edita imágenes')}
+        <span className="field-hint">{t('ai.generatesImagesHint', 'Para las imágenes de ejemplo que el agente hace sobre la foto del cliente.')}</span>
+      </Switch>
       {f.generatesImages && (
         <div className="form-grid" style={{ marginTop: 12 }}>
           <Field label={t('ai.imageCost', 'Costo por imagen (US$)')} error={errors.imageCost}
@@ -107,10 +107,10 @@ export default function ModelDialog({ model, providers, onClose, onSubmit }) {
         </div>
       )}
       {!nuevo && (
-        <label className="switch-row" style={{ marginTop: 12 }}>
-          <input type="checkbox" checked={f.active} onChange={set('active')} />
-          <span>{t('ai.modelActive', 'Disponible')}<span className="field-hint">{t('ai.modelActiveHint', 'No se puede apagar mientras lo use un agente o una empresa.')}</span></span>
-        </label>
+        <Switch className="switch-row" style={{ marginTop: 12 }} checked={f.active} onChange={(v) => setF({ ...f, active: v })}>
+          {t('ai.modelActive', 'Disponible')}
+          <span className="field-hint">{t('ai.modelActiveHint', 'No se puede apagar mientras lo use un agente o una empresa.')}</span>
+        </Switch>
       )}
       {errors._ && <div className="field-error" role="alert" style={{ marginTop: 12 }}>{errors._}</div>}
     </Modal>

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
+import Switch from './Switch.jsx';
 
 const SUGERIDOS = {
   openai: { name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', authType: 'bearer', credentialRef: 'OPENAI_API_KEY' },
@@ -77,12 +78,10 @@ export default function ProviderDialog({ provider, codes, existing, onClose, onS
             <input className="field-input mono" value={f.credentialRef} onChange={(e) => setF({ ...f, credentialRef: e.target.value.toUpperCase() })} />
           </Field>
           {!nuevo && (
-            <label className="switch-row span-2">
-              <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />
-              <span>{t('ai.providerActive', 'Activo')}
-                <span className="field-hint">{t('ai.providerActiveHint', 'Inactivo, sus modelos dejan de responder. No se puede desactivar mientras un agente los use.')}</span>
-              </span>
-            </label>
+            <Switch className="switch-row span-2" checked={f.active} onChange={(v) => setF({ ...f, active: v })}>
+              {t('ai.providerActive', 'Activo')}
+              <span className="field-hint">{t('ai.providerActiveHint', 'Inactivo, sus modelos dejan de responder. No se puede desactivar mientras un agente los use.')}</span>
+            </Switch>
           )}
         </div>
       )}

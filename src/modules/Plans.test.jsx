@@ -66,8 +66,8 @@ describe('Planes y módulos', () => {
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Solo FEL' } });
     fireEvent.change(screen.getByLabelText('Código'), { target: { value: 'solo_fel' } });
     fireEvent.change(screen.getByLabelText('Precio mensual (Q)'), { target: { value: '199.50' } });
-    expect(screen.getByRole('checkbox', { name: /Base/ })).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Facturación FEL/ }));
+    expect(screen.getByRole('switch', { name: /Base/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('switch', { name: /Facturación FEL/ }));
     fireEvent.change(screen.getByLabelText('Usuarios activos'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     const tarjeta = (await screen.findByRole('heading', { name: 'Solo FEL' })).closest('article');

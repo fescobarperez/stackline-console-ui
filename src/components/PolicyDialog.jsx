@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
+import Switch from './Switch.jsx';
 import { parseDecimal } from '../lib/ai.js';
 
 export default function PolicyDialog({ policy, onClose, onSubmit }) {
@@ -44,12 +45,10 @@ export default function PolicyDialog({ policy, onClose, onSubmit }) {
         <Button variant="ghost" onClick={onClose} disabled={busy}>{t('common.cancel', 'Cancelar')}</Button>
         <Button variant="accent" onClick={guardar} disabled={busy}>{busy ? t('common.saving', 'Guardando…') : t('common.save', 'Guardar')}</Button>
       </>}>
-      <label className="switch-row" style={{ marginTop: 0 }}>
-        <input type="checkbox" checked={f.enabled} onChange={(e) => setF({ ...f, enabled: e.target.checked })} />
-        <span>{t('cai.enabled', 'El asistente responde')}
-          <span className="field-hint">{t('ta.enabledHint', 'Apagado, ningún agente de la empresa responde, en ningún canal.')}</span>
-        </span>
-      </label>
+      <Switch className="switch-row" style={{ marginTop: 0 }} checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })}>
+        {t('cai.enabled', 'El asistente responde')}
+        <span className="field-hint">{t('ta.enabledHint', 'Apagado, ningún agente de la empresa responde, en ningún canal.')}</span>
+      </Switch>
       <div className="form-grid" style={{ marginTop: 16 }}>
         <Field label={t('cai.quoteLimit', 'Tope por cotización (Q)')} error={errors.quoteLimit}
           hint={t('cai.quoteLimitHint', 'Por encima, la cotización la revisa un vendedor antes de enviarse.')}>

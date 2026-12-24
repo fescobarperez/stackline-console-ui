@@ -5,6 +5,7 @@ import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
 import LimitsFields from './LimitsFields.jsx';
+import Switch from './Switch.jsx';
 import { BASE, LIMIT_KEYS, parseLimit, parsePrice } from '../lib/plans.js';
 
 const aTexto = (limits = {}) => Object.fromEntries(LIMIT_KEYS.map((k) => [k, limits[k] == null ? '' : String(limits[k])]));
@@ -88,13 +89,11 @@ export default function PlanDialog({ plan, modules, onClose, onSubmit }) {
       {errors.modules && <div className="field-error" style={{ marginBottom: 8 }}>{errors.modules}</div>}
       <div className="module-checks">
         {modules.map((m) => (
-          <label key={m.code} className={`module-check ${f.modules.has(m.code) || m.alwaysOn ? 'on' : ''}`}>
-            <input type="checkbox" checked={f.modules.has(m.code) || m.alwaysOn} disabled={m.alwaysOn} onChange={() => toggle(m.code)} />
-            <span>
-              <span className="module-check-name">{m.name}{m.alwaysOn && <span className="muted"> · {t('plans.always', 'siempre')}</span>}</span>
-              <span className="field-hint">{m.description}</span>
-            </span>
-          </label>
+          <Switch key={m.code} className={`module-check ${f.modules.has(m.code) || m.alwaysOn ? 'on' : ''}`}
+            checked={f.modules.has(m.code) || m.alwaysOn} disabled={m.alwaysOn} onChange={() => toggle(m.code)}>
+            <span className="module-check-name">{m.name}{m.alwaysOn && <span className="muted"> · {t('plans.always', 'siempre')}</span>}</span>
+            <span className="field-hint">{m.description}</span>
+          </Switch>
         ))}
       </div>
 
@@ -103,13 +102,10 @@ export default function PlanDialog({ plan, modules, onClose, onSubmit }) {
       <LimitsFields values={f.limits} errors={limitErrors} onChange={(k, v) => setF((x) => ({ ...x, limits: { ...x.limits, [k]: v } }))} />
 
       {!nuevo && (
-        <label className="switch-row">
-          <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />
-          <span>
-            {t('plans.active', 'Disponible para empresas nuevas')}
-            <span className="field-hint">{t('plans.activeHint', 'Desactivarlo no afecta a las empresas que ya lo tienen.')}</span>
-          </span>
-        </label>
+        <Switch className="switch-row" checked={f.active} onChange={(v) => setF({ ...f, active: v })}>
+          {t('plans.active', 'Disponible para empresas nuevas')}
+          <span className="field-hint">{t('plans.activeHint', 'Desactivarlo no afecta a las empresas que ya lo tienen.')}</span>
+        </Switch>
       )}
       {errors._ && <div className="field-error" role="alert" style={{ marginTop: 12 }}>{errors._}</div>}
     </Modal>

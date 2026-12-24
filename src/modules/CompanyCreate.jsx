@@ -208,7 +208,7 @@ export default function CompanyCreate({ session }) {
               <Field label={t('create.currency', 'Moneda base')}>
                 <select className="field-input" value={f.company.baseCurrency} onChange={(e) => set('company', 'baseCurrency', e.target.value)}>
                   <option value="GTQ">GTQ · Quetzal</option>
-                  <option value="USD">USD · Dólar</option>
+                  <option value="USD">{t('create.currencyUsd', 'USD · Dólar')}</option>
                 </select>
               </Field>
               <Field label={t('create.plan', 'Plan')} error={err('company.planId')}

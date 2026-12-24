@@ -264,7 +264,8 @@
     "submit": "Crear empresa",
     "subtitle": "Se crea con su establecimiento, una sucursal y el usuario administrador.",
     "title": "Nueva empresa",
-    "view": "Ver empresa"
+    "view": "Ver empresa",
+    "currencyUsd": "USD · Dólar"
   },
   "detail": {
     "access": "Acceso",
@@ -328,6 +329,7 @@
   },
   "nav": {
     "bitacora": "Bitácora",
+    "certificadores": "Certificadores FEL",
     "empresas": "Empresas",
     "ia": "Modelos y agentes",
     "planes": "Planes y módulos",
@@ -857,5 +859,100 @@
     "summary_one": "{{count}} vez en los últimos {{days}} días",
     "title": "Permisos del rol",
     "viaAgent": "Vía TINO"
+  },
+  "fel": {
+    "account": "Cuenta",
+    "active": "Activo",
+    "activeHint": "Inactivo no se puede asignar. No se desactiva mientras una empresa lo use.",
+    "assign": "Asignar",
+    "certifier": "Certificador",
+    "certifiers": "Certificadores",
+    "certifiersHint": "Los que el ERP sabe llamar, con la dirección de cada ambiente. Las credenciales son de cada empresa.",
+    "change": "Cambiar",
+    "codeHint": "Solo los que el sistema sabe llamar.",
+    "companiesEmpty": "Ninguna empresa tiene Facturación FEL en su plan.",
+    "companiesHint": "Las que tienen Facturación FEL en su plan o ya tienen un certificador.",
+    "companiesN": "{{count}} empresas",
+    "companiesN_one": "{{count}} empresa",
+    "companyRemoved": "Certificador quitado",
+    "companyTitle": "Certificador de {{name}}",
+    "edit": "Certificador {{name}}",
+    "empty": "Todavía no hay certificadores registrados.",
+    "env": {
+      "produccion": "Producción",
+      "pruebas": "Pruebas"
+    },
+    "environment": "Ambiente",
+    "err": {
+      "required": "Es obligatorio",
+      "url": "Dirección https válida, sin parámetros"
+    },
+    "inactive": "Inactivo",
+    "issuerNit": "NIT con que entra",
+    "lastChange": "Último cambio",
+    "loginAs": "Entra como {{user}}",
+    "name": "Nombre",
+    "new": "Nuevo certificador",
+    "nitHelp": "Sin un NIT válido no puede entrar al certificador. Se corrige en el ERP, en Configuración → Empresa.",
+    "noCodes": "Ya están registrados todos los certificadores que el sistema sabe llamar. Uno nuevo requiere programar su integración.",
+    "noKey": "El servidor no tiene CREDENTIALS_KEY: se puede asignar un certificador, pero no guardar su contraseña.",
+    "noKeyShort": "El servidor no tiene CREDENTIALS_KEY: no puede guardarla.",
+    "noModule": "Su plan no incluye Facturación FEL: mientras no lo tenga, el ERP no usará el certificador.",
+    "noModuleShort": "Sin FEL en su plan",
+    "noneActive": "No hay certificadores activos para asignar.",
+    "noneHint": "El ERP no puede consultar el nombre de un NIT en esta empresa.",
+    "onlyNit": "Por ahora el certificador solo se usa para consultar el nombre de un NIT. La certificación de documentos sigue simulada en todas las empresas.",
+    "password": "Contraseña",
+    "passwordHint": "Se guarda cifrada y no se vuelve a mostrar.",
+    "passwordKeep": "Hay una guardada. Déjala vacía para conservarla.",
+    "passwordOther": "La guardada es de otra cuenta: escribe la de esta.",
+    "passwordSaved": "Guardada",
+    "prodUrl": "Dirección de producción",
+    "remove": "Quitar certificador",
+    "removeHint": "La empresa deja de consultar NIT y se borran el usuario y la contraseña guardados.",
+    "saved": "Certificador guardado",
+    "section": "Certificador FEL",
+    "sectionHint": "Con quién certifica y con qué cuenta entra. Por ahora solo se usa para consultar NIT: la certificación sigue simulada.",
+    "state": {
+      "incomplete": "Faltan credenciales",
+      "nit": "Falta un NIT válido",
+      "none": "Sin certificador",
+      "ready": "Configurado"
+    },
+    "subtitle": "Con quién certifica cada empresa sus documentos electrónicos y con qué cuenta.",
+    "test": "Probar conexión",
+    "testShort": "Probar",
+    "testUrl": "Dirección de pruebas",
+    "testing": "Probando…",
+    "title": "Certificadores FEL",
+    "username": "Usuario",
+    "usernameHint": "El que el certificador le dio a la empresa."
+  },
+  "table": {
+    "view": "Ver",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "refresh": "Refrescar",
+    "sort": "Ordenar",
+    "selectRow": "Seleccionar fila",
+    "selectAll": "Seleccionar todo",
+    "actions": "Acciones",
+    "rowsPerPage": "Filas por página",
+    "first": "Primera página",
+    "prev": "Página anterior",
+    "next": "Página siguiente",
+    "last": "Última página",
+    "noSort": "Sin orden",
+    "of": "de"
+  },
+  "errors": {
+    "network": "No se pudo conectar con el servidor. Verifica que stack-line-services esté activo.",
+    "unexpected": "Error inesperado"
+  },
+  "metaSignup": {
+    "sdk": "No se pudo cargar el SDK de Meta",
+    "config": "Falta VITE_META_APP_ID o VITE_META_CONFIG_ID",
+    "cancelled": "Registro cancelado",
+    "noNumber": "Meta no devolvió el número registrado"
   }
 }

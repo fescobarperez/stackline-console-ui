@@ -46,7 +46,7 @@ export default function EditCompanyDialog({ company, onClose, onSubmit }) {
         <Field label={t('create.currency', 'Moneda base')}>
           <select className="field-input" value={f.baseCurrency} onChange={(e) => setF({ ...f, baseCurrency: e.target.value })}>
             <option value="GTQ">GTQ · Quetzal</option>
-            <option value="USD">USD · Dólar</option>
+            <option value="USD">{t('create.currencyUsd', 'USD · Dólar')}</option>
           </select>
         </Field>
       </div>

@@ -180,7 +180,7 @@
 }
 .module-check.on { border-color: var(--md-sys-color-primary); background: color-mix(in srgb, var(--md-sys-color-primary) 5%, transparent); }
 .module-check input { margin-top: 3px; accent-color: var(--md-sys-color-primary); }
-.module-check > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.module-check > span:not(.switch-track) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .module-check-name { font: 500 14px/20px var(--font-sans); }
 @media (max-width: 599px) { .module-checks { grid-template-columns: minmax(0, 1fr); } }
 
@@ -190,18 +190,29 @@
   background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);
   margin-left: 6px;
 }
-.switch-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; cursor: pointer; }
-.switch-row input { margin-top: 3px; accent-color: var(--md-sys-color-primary); }
-.switch-row > span { display: flex; flex-direction: column; gap: 2px; font: 500 14px/20px var(--font-sans); }
+/* Interruptor en su propia fila, con el texto arriba y la ayuda debajo. */
+.switch.switch-row { display: flex; align-items: flex-start; margin-top: 20px; font-weight: 500; }
+.switch-row .switch-text { display: flex; flex-direction: column; gap: 2px; padding-top: 3px; }
+/* Un módulo que no se puede apagar sigue legible: solo se atenúa el riel. */
+.switch.module-check { display: flex; align-items: flex-start; gap: 12px; width: auto; }
+.switch.module-check:has(.switch-input:disabled) { opacity: 1; }
+.module-check .switch-input:disabled + .switch-track { opacity: .38; }
+.module-check .switch-text { padding-top: 3px; }
 
 /* Sección de la ficha: módulos activos y uso. */
 .subscription-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+/* Certificador FEL (ficha de empresa y página de certificadores) */
+.certifier-head, .certifier-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.certifier-page table.tbl .row-actions { opacity: 1; }
 /* Permisos del rol (ficha de empresa) */
 .perm-select .field-input { min-width: 240px; }
 .perm-denials-head { margin-top: 24px; }
 .perm-src { margin-left: 8px; vertical-align: middle; }
 .perm-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+/* En tarjeta van uno debajo del otro: en fila aplastan el título. */
+.tbl-card-badge .perm-badges { flex-direction: column; align-items: flex-end; }
 .perm-required { display: block; white-space: normal; min-width: 200px; max-width: 340px; }
+.tbl-card .perm-required { min-width: 0; }
 .module-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; }
 .module-list li { display: flex; align-items: center; gap: 8px; font: 400 14px/20px var(--font-sans); }
 .module-list li.off .module-name { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
@@ -317,8 +328,7 @@
 .tool-main > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tool-name { font: 500 13px/20px var(--font-mono); overflow-wrap: anywhere; }
 .tool-write { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 220px); gap: 12px; align-items: end; padding-left: 26px; }
-.tool-auto { display: flex; gap: 8px; align-items: center; font: 400 14px/20px var(--font-sans); padding-bottom: 8px; }
-.tool-auto input { accent-color: var(--md-sys-color-primary); }
+.tool-auto { padding-bottom: 8px; }
 
 .prompt-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; }
 .prompt-versions { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; }
@@ -348,8 +358,7 @@
 .pln-cats .switch-inline { display: flex; white-space: normal; padding: 3px 0 3px calc(var(--d, 0) * 20px); }
 .pb-data { display: grid; gap: 8px; }
 .pb-data-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto auto; gap: 12px; align-items: end; }
-.pb-optional { display: flex; gap: 6px; align-items: center; padding-bottom: 8px; font: 400 14px/20px var(--font-sans); white-space: nowrap; }
-.pb-optional input { accent-color: var(--md-sys-color-primary); }
+.pb-optional { padding-bottom: 8px; white-space: nowrap; }
 .pb-data-row .icon-btn { margin-bottom: 2px; }
 
 @media (max-width: 599px) {
@@ -362,7 +371,6 @@
   .pb-data-row .pb-optional { grid-row: 3; }
   .pb-data-row .icon-btn { grid-row: 1; grid-column: 2; }
   .ai-sub { flex-wrap: wrap; }
-  .ai-page .section-heading { flex-wrap: wrap; gap: 8px; }
   .ch-status { align-items: flex-end; text-align: right; }
 }
 
@@ -393,10 +401,12 @@
 }
 .section.section-panel + .section.section-panel { margin-top: 20px; }
 .section-panel .section-heading { padding: 0 0 8px; }
+.section-panel .section-heading > .btn { flex: none; }
 .section-panel > .section-card:not(.plan-card) { border: none; border-radius: 0; padding: 0; background: none; }
 .section-panel > .table-card { padding: 0; }
 @media (max-width: 599px) {
   .section-panel { padding: 12px; }
+  .section-panel .section-heading { flex-wrap: wrap; gap: 8px; }
 }
 
 /* ── Canal web (chat en la página de la empresa) ── */

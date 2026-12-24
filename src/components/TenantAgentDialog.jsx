@@ -7,6 +7,7 @@ import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import Field from './Field.jsx';
 import ToolBrowser from './ToolBrowser.jsx';
+import Switch from './Switch.jsx';
 import { channelLabel } from '../lib/agents.js';
 
 export default function TenantAgentDialog({ agent, types, models, tools, channels, agents, onClose, onSubmit }) {
@@ -161,12 +162,10 @@ export default function TenantAgentDialog({ agent, types, models, tools, channel
       )}
 
       {!nuevo && (
-        <label className="switch-row">
-          <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />
-          <span>{t('ta.active', 'Encendido')}
-            <span className="field-hint">{t('ta.activeHint', 'Apagado, sus canales quedan sin respuesta automática.')}</span>
-          </span>
-        </label>
+        <Switch className="switch-row" checked={f.active} onChange={(v) => setF({ ...f, active: v })}>
+          {t('ta.active', 'Encendido')}
+          <span className="field-hint">{t('ta.activeHint', 'Apagado, sus canales quedan sin respuesta automática.')}</span>
+        </Switch>
       )}
       {errors._ && <div className="field-error" role="alert" style={{ marginTop: 12 }}>{errors._}</div>}
     </Modal>
