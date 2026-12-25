@@ -130,7 +130,9 @@ solo el SHA-256 del token. La base es `PLATFORM_ACTIVATION_URL`
 El admin queda `invited` (sin contraseña, no puede iniciar sesión) hasta que
 activa. Lo hace en la app (maya-ui, `/activar?t=…`), sin sesión:
 
-- `GET /api/auth/activation?t=…` → `{ name, email, companyName, companyCode }`
+- `GET /api/auth/activation?t=…` → `{ kind, name, email, companyName, companyCode }`.
+  `kind` es `activation`; con `reset` es el enlace para recuperar la contraseña,
+  que la app pide en el login o genera en Usuarios (la consola no lo usa).
 - `POST /api/auth/activation` `{ token, password }` → lo mismo; deja al usuario
   `active`. Contraseña: 8+ caracteres con letras y números (`400 VALIDATION`).
 - Enlace inexistente, vencido, usado o reemplazado → `410 INVITATION_INVALID`
