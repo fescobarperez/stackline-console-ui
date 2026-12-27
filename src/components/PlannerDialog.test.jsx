@@ -90,3 +90,53 @@ describe('PlannerDialog: productos para comparar', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
+
+describe('PlannerDialog: estilo de Tino', () => {
+  beforeEach(async () => { await i18n.changeLanguage('es'); });
+
+  it('uno sin estilo guardado es el clásico y se puede pasar a madera', async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(<PlannerDialog planner={planificador} agents={[]} categories={categorias} onClose={() => {}} onSubmit={onSubmit} />);
+    const campo = screen.getByLabelText('Estilo de Tino');
+    expect(campo.value).toBe('classic');
+    fireEvent.change(campo, { target: { value: 'wood' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ tinoStyle: 'wood' });
+  });
+
+  it('muestra el guardado y lo conserva al cambiar otra cosa', async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(<PlannerDialog planner={{ ...planificador, tinoStyle: 'wood' }} agents={[]} categories={categorias} onClose={() => {}} onSubmit={onSubmit} />);
+    expect(screen.getByLabelText('Estilo de Tino').value).toBe('wood');
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Otro nombre' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ name: 'Otro nombre', tinoStyle: 'wood' });
+  });
+});
+
+describe('PlannerDialog: lo que piensa Tino mientras se espera', () => {
+  beforeEach(async () => { await i18n.changeLanguage('es'); });
+
+  it('guarda una por línea, con sus comas, y vacío deja las de siempre', async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(<PlannerDialog planner={{ ...planificador, thinkPhrases: ['Sacando el metro…'] }} agents={[]} categories={categorias} onClose={() => {}} onSubmit={onSubmit} />);
+    const pensar = screen.getByLabelText('Lo que piensa Tino al responder');
+    expect(pensar.value).toBe('Sacando el metro…');
+    fireEvent.change(pensar, { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Lo que piensa Tino al preparar el render'), { target: { value: 'Lijando, con calma…\n\nBarnizando…' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ thinkPhrases: [], renderPhrases: ['Lijando, con calma…', 'Barnizando…'] });
+  });
+
+  it('avisa si una frase no cabe en la nubecita', async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(<PlannerDialog planner={planificador} agents={[]} categories={categorias} onClose={() => {}} onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText('Lo que piensa Tino al preparar el render'), { target: { value: 'x'.repeat(61) } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/máximo 60 caracteres/)).toBeTruthy();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});

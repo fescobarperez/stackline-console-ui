@@ -10,6 +10,11 @@ export const OPTIONS = { min: 1, max: 26, def: 10 };
 /** Productos del catálogo que el visitante puede apartar para compararlos (1 = elige directo). */
 export const COMPARE = { min: 1, max: 5, def: 3 };
 export const LANGS = ['es', 'en'];
+/** Acabados de Tino en el planificador; el primero es el de siempre. */
+export const TINO_STYLES = ['classic', 'wood'];
+/** Lo que Tino va pensando mientras el visitante espera (cabe en su nubecita). */
+export const MAX_THOUGHTS = 15;
+export const THOUGHT_MAX = 60;
 export const MAX_WORDS = 30;
 export const WORD_MAX = 40;
 
@@ -49,14 +54,19 @@ export function normalizeWhatsapp(raw) {
  * sin vacías ni repetidas (sin importar mayúsculas), como agents-services.
  * Devuelve { words } o { error: 'long' | 'max', word }.
  */
-export function parseWords(text) {
+export const parseWords = (text) => frases(text, /[\n,]/, WORD_MAX, MAX_WORDS);
+
+/** Los pensamientos de Tino, uno por línea (la coma es parte de la frase). Mismo resultado que parseWords. */
+export const parseThoughts = (text) => frases(text, /\n/, THOUGHT_MAX, MAX_THOUGHTS);
+
+function frases(text, corte, largo, max) {
   const words = [];
-  const lineas = String(text ?? '').split(/[\n,]/).map((w) => w.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  const lineas = String(text ?? '').split(corte).map((w) => w.trim().replace(/\s+/g, ' ')).filter(Boolean);
   for (const w of lineas) {
-    if (w.length > WORD_MAX) return { error: 'long', word: w };
+    if (w.length > largo) return { error: 'long', word: w };
     if (!words.some((x) => x.toLowerCase() === w.toLowerCase())) words.push(w);
   }
-  if (words.length > MAX_WORDS) return { error: 'max' };
+  if (words.length > max) return { error: 'max' };
   return { words };
 }
 

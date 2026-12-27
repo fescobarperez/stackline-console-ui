@@ -11,8 +11,8 @@ import Icon from './Icon.jsx';
 import Switch from './Switch.jsx';
 import { parseOrigins, MAX_ORIGINS } from '../lib/web.js';
 import {
-  DEFAULT_ACCENT, FIT, RETENTION, OPTIONS, COMPARE, LANGS, MAX_TYPES, MAX_CATEGORIES, MAX_WORDS, WORD_MAX, DEFAULT_CATALOG_WORDS,
-  typeCode, parseTypes, parseWords, normalizeWhatsapp, categoryTree,
+  DEFAULT_ACCENT, FIT, RETENTION, OPTIONS, COMPARE, LANGS, TINO_STYLES, MAX_TYPES, MAX_CATEGORIES, MAX_WORDS, WORD_MAX, MAX_THOUGHTS, THOUGHT_MAX, DEFAULT_CATALOG_WORDS,
+  typeCode, parseTypes, parseWords, parseThoughts, normalizeWhatsapp, categoryTree,
 } from '../lib/planner.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -31,6 +31,10 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
     retentionDays: String(planner?.retentionDays ?? RETENTION.def),
     maxOptions: String(planner?.maxOptions ?? OPTIONS.def),
     compareMax: String(planner?.compareMax ?? COMPARE.def),
+    tinoStyle: planner?.tinoStyle ?? TINO_STYLES[0],
+    // Vacías: Tino usa sus frases de siempre, en el idioma del planificador.
+    thinkPhrases: (planner?.thinkPhrases ?? []).join('\n'),
+    renderPhrases: (planner?.renderPhrases ?? []).join('\n'),
     contactWhatsapp: planner?.contactWhatsapp ?? '',
     tenantAgentId: planner ? (planner.tenantAgentId ?? '') : (atienden[0]?.id ?? ''),
     active: planner?.active ?? true,
@@ -98,6 +102,11 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
     const pw = parseWords(f.catalogWords);
     if (pw.error === 'long') e.catalogWords = t('pln.err.wordLong', '«{{w}}»: máximo {{n}} caracteres', { w: pw.word.slice(0, 20), n: WORD_MAX });
     else if (pw.error === 'max') e.catalogWords = t('pln.err.maxWords', 'Máximo {{n}} frases', { n: MAX_WORDS });
+    const pensar = { thinkPhrases: parseThoughts(f.thinkPhrases), renderPhrases: parseThoughts(f.renderPhrases) };
+    Object.entries(pensar).forEach(([campo, r]) => {
+      if (r.error === 'long') e[campo] = t('pln.err.wordLong', '«{{w}}»: máximo {{n}} caracteres', { w: r.word.slice(0, 20), n: THOUGHT_MAX });
+      else if (r.error === 'max') e[campo] = t('pln.err.maxWords', 'Máximo {{n}} frases', { n: MAX_THOUGHTS });
+    });
     setErrors(e);
     if (Object.keys(e).length) return;
     setBusy(true);
@@ -114,6 +123,9 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
       retentionDays: retencion,
       maxOptions: opciones,
       compareMax: comparar,
+      tinoStyle: f.tinoStyle,
+      thinkPhrases: pensar.thinkPhrases.words,
+      renderPhrases: pensar.renderPhrases.words,
       // Vacío quita el botón «Contactar a un asesor».
       contactWhatsapp: whatsapp,
       chatCatalog: f.chatCatalog,
@@ -260,6 +272,22 @@ export default function PlannerDialog({ planner, agents, categories, onClose, on
           <select className="field-input" value={f.lang} onChange={setLang}>
             {LANGS.map((l) => <option key={l} value={l}>{l === 'es' ? t('pln.langEs', 'Español') : t('pln.langEn', 'Inglés')}</option>)}
           </select>
+        </Field>
+        <Field label={t('pln.tinoStyle', 'Estilo de Tino')} error={errors.tinoStyle}
+          hint={t('pln.tinoStyleHint', 'Es el mismo Tino. El clásico es blanco y usa el color de arriba; el de madera es de nogal, con ojos y sonrisa celestes.')}>
+          <select className="field-input" value={f.tinoStyle} onChange={set('tinoStyle')}>
+            {TINO_STYLES.map((s) => <option key={s} value={s}>{s === 'wood' ? t('pln.tinoWood', 'Madera') : t('pln.tinoClassic', 'Clásico')}</option>)}
+          </select>
+        </Field>
+        <Field label={t('pln.thinkPhrases', 'Lo que piensa Tino al responder')} error={errors.thinkPhrases}
+          hint={t('pln.phrasesHint', 'Una por línea; se van turnando en su nubecita. Vacío: usa sus frases de siempre.')}>
+          <textarea className="field-input" rows={4} value={f.thinkPhrases} onChange={set('thinkPhrases')}
+            placeholder={t('pln.thinkPhrasesEx', 'Mmm, déjame pensar…\nAfilando el lápiz…')} />
+        </Field>
+        <Field label={t('pln.renderPhrases', 'Lo que piensa Tino al preparar el render')} error={errors.renderPhrases}
+          hint={t('pln.phrasesHint', 'Una por línea; se van turnando en su nubecita. Vacío: usa sus frases de siempre.')}>
+          <textarea className="field-input" rows={4} value={f.renderPhrases} onChange={set('renderPhrases')}
+            placeholder={t('pln.renderPhrasesEx', 'Acomodando la luz…\nBuscando el mejor ángulo…')} />
         </Field>
       </div>
 
