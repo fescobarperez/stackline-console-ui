@@ -48,9 +48,54 @@ export function felState(fel) {
   return fel.issuerNitValid ? 'ready' : 'nit';
 }
 
-/** El usuario con que Digifact autentica: GT.<NIT a 12 dígitos>.<usuario>, o tal cual si ya viene completo. */
+const FULL_LOGIN = /^GT\.([^.]+)\.(.+)$/i;
+
+/** El usuario ya trae su NIT: el que entra es ese, no el de la empresa. */
+export const isFullLogin = (username) => FULL_LOGIN.test((username || '').trim());
+
+/** El usuario con que Digifact autentica: GT.<NIT a 12 dígitos>.<usuario>. Si ya viene completo, con el NIT que trae. */
 export function digifactLogin(nit, username) {
   const u = username.trim();
-  if (!u || !nit) return '';
-  return /^GT\./i.test(u) ? u : `GT.${nit.padStart(12, '0')}.${u}`;
+  const [, suNit, suUsuario] = FULL_LOGIN.exec(u) || [null, nit, u];
+  return suNit && suUsuario ? `GT.${suNit.padStart(12, '0')}.${suUsuario}` : '';
+}
+
+// ── Las facturas ──
+
+/** Frases del ISR según el RTU del emisor (códigos de la SAT). */
+export const ISR_PHRASES = [1, 2];
+
+/** Cómo salen las facturas de la empresa: 'simulated', 'test' (ambiente de pruebas) o 'live'. */
+export function invoiceMode(fel) {
+  if (!fel.certifier || !fel.certify) return 'simulated';
+  return fel.environment === 'produccion' ? 'live' : 'test';
+}
+
+/** Con este cambio la empresa empieza a emitir facturas reales. */
+export const goesLive = (fel, { environment, certify }) =>
+  invoiceMode({ ...fel, environment, certify }) === 'live' && invoiceMode(fel) !== 'live';
+
+const TEXTOS = ['name', 'establishmentName', 'address', 'postalCode', 'municipality', 'department'];
+const NUMEROS = ['isrPhrase', 'establishmentCode', 'finalConsumerMax'];
+
+/** Los datos del emisor para el formulario: todo texto, salvo el interruptor. */
+export function issuerForm(fel) {
+  const i = fel.issuer || {};
+  return {
+    ...Object.fromEntries([...TEXTOS, ...NUMEROS].map((k) => [k, i[k] == null ? '' : String(i[k])])),
+    ivaWithholder: Boolean(i.ivaWithholder),
+  };
+}
+
+/** Vacío viaja como null; un número mal escrito también, y el ERP dice qué falta. */
+export function issuerPayload(f) {
+  const numero = (v) => {
+    const s = String(v).replace(/,/g, '').trim();
+    return s === '' || Number.isNaN(Number(s)) ? null : Number(s);
+  };
+  return {
+    ...Object.fromEntries(TEXTOS.map((k) => [k, f[k].trim() || null])),
+    ...Object.fromEntries(NUMEROS.map((k) => [k, numero(f[k])])),
+    ivaWithholder: f.ivaWithholder,
+  };
 }

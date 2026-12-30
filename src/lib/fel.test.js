@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { certifierErrors, digifactLogin, felState, isValidUrl, needsPassword, SUGGESTED } from './fel.js';
+import {
+  certifierErrors, digifactLogin, felState, goesLive, invoiceMode, issuerForm, issuerPayload, isValidUrl, needsPassword, SUGGESTED,
+} from './fel.js';
 
 describe('certificadores FEL', () => {
   it('las credenciales solo viajan por https, salvo hacia la propia máquina', () => {
@@ -38,9 +40,34 @@ describe('certificadores FEL', () => {
     expect(felState({ ...completa, issuerNitValid: false })).toBe('nit');
   });
 
+  it('sabe cómo salen las facturas y cuándo empiezan a ser reales', () => {
+    const fel = { certifier: { id: 1 }, environment: 'pruebas', certify: false };
+    expect(invoiceMode(fel)).toBe('simulated');
+    expect(invoiceMode({ ...fel, certify: true })).toBe('test');
+    expect(invoiceMode({ ...fel, certify: true, environment: 'produccion' })).toBe('live');
+    expect(invoiceMode({ ...fel, certify: true, certifier: null })).toBe('simulated');
+    expect(goesLive(fel, { environment: 'pruebas', certify: true })).toBe(false);
+    expect(goesLive({ ...fel, environment: 'produccion' }, { environment: 'produccion', certify: true })).toBe(true);
+    expect(goesLive({ ...fel, certify: true }, { environment: 'produccion', certify: true })).toBe(true);
+    expect(goesLive({ ...fel, certify: true, environment: 'produccion' }, { environment: 'produccion', certify: true })).toBe(false);
+  });
+
+  it('los datos del emisor van y vuelven sin inventar valores', () => {
+    const vacio = issuerForm({ issuer: null });
+    expect(vacio).toMatchObject({ name: '', isrPhrase: '', ivaWithholder: false });
+    expect(Object.values(issuerPayload(vacio)).filter((v) => v !== null)).toEqual([false]);
+    const issuer = { name: 'Emisor, S. A.', isrPhrase: 2, ivaWithholder: true, establishmentCode: 1, establishmentName: 'Tienda',
+      address: 'CIUDAD', postalCode: '01010', municipality: 'Guatemala', department: 'Guatemala', finalConsumerMax: 2500 };
+    expect(issuerPayload(issuerForm({ issuer }))).toEqual(issuer);
+    expect(issuerPayload({ ...issuerForm({ issuer }), finalConsumerMax: '2,500.50', establishmentCode: 'dos' }))
+      .toMatchObject({ finalConsumerMax: 2500.5, establishmentCode: null });
+  });
+
   it('arma el usuario de Digifact como lo hace el ERP', () => {
     expect(digifactLogin('44653948', ' USER_TEST ')).toBe('GT.000044653948.USER_TEST');
     expect(digifactLogin('44653948', 'GT.000044653948.USER_TEST')).toBe('GT.000044653948.USER_TEST');
+    expect(digifactLogin('44653948', 'GT.5888492.USER_TEST'), 'manda el NIT de la cuenta').toBe('GT.000005888492.USER_TEST');
+    expect(digifactLogin(null, 'GT.000005888492.USER_TEST')).toBe('GT.000005888492.USER_TEST');
     expect(digifactLogin(null, 'USER_TEST')).toBe('');
     expect(digifactLogin('44653948', '')).toBe('');
   });

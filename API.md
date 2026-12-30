@@ -309,8 +309,9 @@ contraseña (`company_fel_settings`). La empresa solo ve cuál tiene, en
 Facturación → Certificador y emisor; no lo cambia. La serie, la resolución y el
 plazo para anular siguen siendo de la empresa.
 
-Hoy el certificador solo se usa para consultar NIT: la certificación de
-documentos sigue simulada en todas las empresas.
+Tener certificador solo sirve para consultar NIT. Las facturas siguen simuladas
+hasta que se activa `certify`; de ahí en adelante cada venta nueva se certifica
+en el ambiente asignado, y las simuladas de antes se quedan como están.
 
 **Secretos.** La contraseña se guarda cifrada con `CREDENTIALS_KEY` (variable
 del servidor) y nunca sale: `hasPassword` dice si hay una guardada.
@@ -354,17 +355,34 @@ que tienen un certificador asignado, sin las canceladas.
   "certifier": { "id": 1, "code": "digifact", "name": "Digifact" },
   "environment": "pruebas", "username": "USER_TEST", "hasPassword": true,
   "issuerNit": "44653948", "issuerNitValid": true,
+  "certify": true,
+  "issuer": { "name": "MADERA VIVA, SOCIEDAD ANÓNIMA", "isrPhrase": 2, "ivaWithholder": false,
+              "establishmentCode": 1, "establishmentName": "Madera Viva",
+              "address": "Km 15 Carretera a El Salvador", "postalCode": "01073",
+              "municipality": "Santa Catarina Pinula", "department": "Guatemala",
+              "finalConsumerMax": 2500.00 },
+  "pendingDocuments": 0,
   "updatedBy": "Fernando Escobar", "updatedAt": "2026-12-23T18:00:00Z"
 }
 ```
 `certifier` `null` = sin certificador (modo simulado). `environment`: `pruebas`
 | `produccion`. `issuerNit`: el NIT con que se autentica ante el certificador, el
 de Configuración → Empresa en el ERP o, si está vacío, el del alta. Sin uno
-válido (`issuerNitValid`) no puede autenticarse.
+válido (`issuerNitValid`) no puede autenticarse. Si `username` viene completo
+(`GT.<NIT>.<usuario>`), es el NIT que trae: así son las cuentas de pruebas de
+Digifact, de un NIT genérico y no del de la empresa.
+
+`certify`: sus facturas salen de verdad. `issuer`: con qué datos; `null` si nunca
+se guardaron. `isrPhrase`: `1` pagos trimestrales, `2` retención definitiva.
+`establishment*` y la dirección valen para las sucursales que no tengan su propio
+establecimiento. `finalConsumerMax`: desde ese monto la caja pide NIT o DPI
+(`null`, sin tope). `pendingDocuments`: facturas que la SAT aún no autoriza, en
+proceso o rechazadas.
 
 #### `PUT /api/platform/companies/{id}/fel` (solo `owner`)
 ```json
-{ "certifierId": 1, "environment": "pruebas", "username": "USER_TEST", "password": "…" }
+{ "certifierId": 1, "environment": "pruebas", "username": "USER_TEST", "password": "…",
+  "certify": true, "issuer": { "name": "…", "isrPhrase": 2, "…": "…" } }
 ```
 → `200` el mismo objeto que el `GET`. `certifierId` `null` lo quita y borra su
 usuario y su contraseña. Usuario y contraseña pueden quedar pendientes: mientras
@@ -372,9 +390,20 @@ falten, el ERP no consulta NIT. `password` vacía conserva la guardada, salvo qu
 cambie el certificador o el ambiente: es otra cuenta y hay que escribirla
 (`400` en `password`). Sin `CREDENTIALS_KEY` → `409 CREDENTIALS_KEY_MISSING`.
 
+`certify` e `issuer` son opcionales: sin ellos se conserva lo guardado; `issuer`
+se manda completo. Con `certify` activo todo es obligatorio salvo
+`ivaWithholder` y `finalConsumerMax`, y lo que falte vuelve en `400` por campo
+(`issuer.name`, `issuer.postalCode`, `username`…); en `certify`, si a la empresa
+le falta un NIT válido. En `produccion` la cuenta tiene que ser del NIT de la
+empresa (`400` en `username`). Quitar el certificador apaga `certify`.
+
+Con facturas por certificar no se cambia de certificador ni de ambiente
+→ `409 FEL_PENDING`: solo pueden salir por donde se emitieron.
+
 #### `POST /api/platform/companies/{id}/fel/test` (`owner`, `support`)
 Autentica con lo guardado, sin certificar nada. Siempre `200`:
-`{ "ok": true, "message": "Conexión correcta con Digifact (pruebas)." }`.
+`{ "ok": true, "message": "Conexión correcta con Digifact (pruebas).", "issuerName": "…" }`.
+`issuerName`: el nombre que la SAT tiene para el NIT de la cuenta, o `null`.
 
 ## Uso y costos
 

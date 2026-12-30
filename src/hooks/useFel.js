@@ -27,3 +27,12 @@ export function useFelTest() {
   }, [toast]);
   return { testing, test };
 }
+
+/** La frase del ISR que lleva la factura, por su código de la SAT. */
+export function useIsrPhrase() {
+  const { t } = useTranslation();
+  return (n) => ({
+    1: t('fel.issuer.isr1', 'Sujeto a pagos trimestrales ISR'),
+    2: t('fel.issuer.isr2', 'Sujeto a retención definitiva ISR'),
+  }[n] || '—');
+}

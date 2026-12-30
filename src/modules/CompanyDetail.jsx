@@ -132,7 +132,7 @@ export default function CompanyDetail({ session }) {
       </Section>
 
       <Section title={t('fel.section', 'Certificador FEL')}
-        description={t('fel.sectionHint', 'Con quién certifica y con qué cuenta entra. Por ahora solo se usa para consultar NIT: la certificación sigue simulada.')}>
+        description={t('fel.sectionHint', 'Con quién certifica, con qué cuenta entra y si sus facturas salen de verdad.')}>
         <CompanyFel company={c} operator={op} />
       </Section>
 

@@ -67,7 +67,7 @@ describe('Certificadores FEL', () => {
     expect(within(await fila('Panadería')).getByText('Falta un NIT válido')).toBeInTheDocument();
     expect(screen.getByText('1 empresa')).toBeInTheDocument();
     // La pantalla no promete lo que aún no hace.
-    expect(screen.getByText(/certificación de documentos sigue simulada/)).toBeInTheDocument();
+    expect(screen.getByText(/siguen simuladas hasta que las actives/)).toBeInTheDocument();
   });
 
   it('asigna un certificador con su ambiente y su cuenta', async () => {

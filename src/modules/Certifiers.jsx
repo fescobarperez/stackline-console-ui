@@ -113,7 +113,7 @@ export default function Certifiers({ session }) {
       {catalog && (
         <>
           <div className="cfg-note info"><Icon name="info" size={16} />
-            {t('fel.onlyNit', 'Por ahora el certificador solo se usa para consultar el nombre de un NIT. La certificación de documentos sigue simulada en todas las empresas.')}
+            {t('fel.activateHint', 'Con un certificador, el ERP consulta el nombre de un NIT. Sus facturas siguen simuladas hasta que las actives en la ficha de la empresa.')}
           </div>
           {!catalog.credentialsKeyReady && (
             <div className="cfg-note warn"><Icon name="alert" size={16} />

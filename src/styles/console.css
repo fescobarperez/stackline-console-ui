@@ -46,7 +46,7 @@
 /* ── Campos con error ── */
 .field-group.has-error .field-input { border-color: var(--danger); }
 .field-error { font: 400 12px/16px var(--font-sans); letter-spacing: .4px; color: var(--danger); margin-top: 4px; }
-.field-hint { font: 400 12px/16px var(--font-sans); letter-spacing: .4px; color: var(--muted); margin-top: 4px; }
+.field-hint { font: 400 12px/16px var(--font-sans); letter-spacing: .4px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
 .field-hint.ok { color: var(--success); }
 
 /* ── Chips de estado (filtro) con su conteo ── */
@@ -204,6 +204,14 @@
 /* Certificador FEL (ficha de empresa y página de certificadores) */
 .certifier-head, .certifier-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .certifier-page table.tbl .row-actions { opacity: 1; }
+.fel-invoices { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.fel-invoices .subscription-head { margin-bottom: 4px; }
+.fel-invoices .kv-list, .fel-invoices .cfg-note { margin-top: 12px; }
+.switch.switch-row.fel-certify { margin: 0 0 16px; }
+.form-grid > .switch.switch-row { margin-top: 0; }
+.fel-sat-name { margin-top: -6px; }
+.cfg-note.fel-live { align-items: flex-start; margin: 16px 0 0; cursor: pointer; }
+.fel-live input { flex: none; margin-top: 2px; accent-color: var(--md-sys-color-primary); }
 /* Permisos del rol (ficha de empresa) */
 .perm-select .field-input { min-width: 240px; }
 .perm-denials-head { margin-top: 24px; }
