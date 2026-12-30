@@ -279,7 +279,7 @@
     "invited": "Invitación pendiente",
     "lastSeen": "Último ingreso {{when}}",
     "locations": "Establecimientos y sucursales",
-    "locationsHint": "El administrador de la empresa los gestiona desde la app.",
+    "locationsHint": "Sus locales ante la SAT y con cuál factura cada sucursal.",
     "newLink": "Nuevo enlace",
     "newLinkDesc": "El enlace anterior dejó de servir. Este se muestra una sola vez.",
     "newLinkTitle": "Nuevo enlace de activación",
@@ -330,6 +330,7 @@
   "nav": {
     "bitacora": "Bitácora",
     "certificadores": "Certificadores FEL",
+    "disenos": "Diseños de factura",
     "empresas": "Empresas",
     "ia": "Modelos y agentes",
     "planes": "Planes y módulos",
@@ -1011,5 +1012,158 @@
     "config": "Falta VITE_META_APP_ID o VITE_META_CONFIG_ID",
     "cancelled": "Registro cancelado",
     "noNumber": "Meta no devolvió el número registrado"
+  },
+  "inv": {
+    "allCompanies": "Todas las empresas",
+    "always": "Siempre va, no se puede quitar",
+    "alwaysOn": "Siempre disponible",
+    "anyCompany": "Cualquier empresa",
+    "area": {
+      "pos": "Punto de venta",
+      "proyectos": "Proyectos",
+      "salud": "Salud"
+    },
+    "base": {
+      "band": "Con franja de color",
+      "classic": "Clásica",
+      "modern": "Moderna"
+    },
+    "baseLabel": "Base",
+    "carries": "Qué lleva",
+    "changed": "Cambios sin publicar",
+    "color": "Color",
+    "companiesN": "{{count}} empresas",
+    "companiesN_one": "{{count}} empresa",
+    "delete": "Eliminar",
+    "deleteAsk": {
+      "message": "Nunca se publicó, así que ninguna factura lo usa. No se puede deshacer.",
+      "title": "¿Eliminar «{{name}}»?"
+    },
+    "deleted": "Borrador eliminado",
+    "disabled": "Diseño quitado",
+    "duplicate": "Duplicar",
+    "duplicated": "Copia creada",
+    "editorHint": "Publicar crea una versión nueva para las facturas nuevas: las ya emitidas no cambian.",
+    "enabled": "Diseño habilitado",
+    "enabledOf": "{{n}} de {{total}} habilitados",
+    "exclusiveHint": "Hecho a su medida: no se puede habilitar a otra.",
+    "filter": {
+      "all": "Todos",
+      "exclusive": "A la medida",
+      "retired": "Retirados"
+    },
+    "filterBy": "Filtrar diseños",
+    "filterEmpty": "No hay diseños con ese filtro.",
+    "fiscal": {
+      "certifier": "Certificador, fecha y frases",
+      "client": "Cliente y NIT",
+      "document": "Tipo, serie, número y autorización",
+      "issuer": "Emisor, NIT y dirección",
+      "notices": "Aviso de anulada, de prueba o en proceso",
+      "totals": "Total e IVA"
+    },
+    "forWhom": "Para quién",
+    "leave": {
+      "cancel": "Seguir editando",
+      "confirm": "Salir",
+      "message": "Los cambios de este diseño se pierden.",
+      "title": "¿Salir sin guardar?"
+    },
+    "name": "Nombre",
+    "new": "Nuevo diseño",
+    "notFound": "Ese diseño ya no existe.",
+    "onlyFor": "Solo {{name}}",
+    "onlyStandard": "Todavía no hay otros diseños publicados. Se crean en Diseños de factura.",
+    "onlyThis": "Solo esta empresa",
+    "opt": {
+      "cashier": "Quién atendió",
+      "companyColor": "Usar el color de la empresa",
+      "companyColorHint": "El de arriba se usa si no tiene uno, y en esta vista previa.",
+      "discountColumn": "Columna de descuento",
+      "discountColumnHint": "Sin ella, el descuento se dice bajo el producto.",
+      "logo": "Logo de la empresa",
+      "payment": "Forma de pago",
+      "productCode": "Código del producto",
+      "signature": "Línea de firma",
+      "signatureHint": "Las ventas al crédito de la caja la llevan siempre.",
+      "voidReason": "Motivo de la anulación",
+      "voidReasonHint": "Sin él, una anulada solo dice «ANULADA»."
+    },
+    "paper": {
+      "half_letter": "Media carta",
+      "letter": "Carta",
+      "roll_80": "Rollo 80 mm"
+    },
+    "paperLabel": "Papel",
+    "pickColor": "Elegir color",
+    "preview": "Vista previa",
+    "publish": "Publicar",
+    "publishAsk": {
+      "message": "{{count}} empresas lo tienen habilitado: sus facturas nuevas saldrán así. Las ya emitidas no cambian.",
+      "message_one": "{{count}} empresa lo tiene habilitado: sus facturas nuevas saldrán así. Las ya emitidas no cambian.",
+      "title": "¿Publicar «{{name}}»?"
+    },
+    "published": "Diseño publicado",
+    "remove": "Quitar",
+    "removeAsk": {
+      "message": "Lo usa en {{areas}}. Ahí las facturas nuevas volverán al Rollo estándar; las ya emitidas no cambian.",
+      "title": "¿Quitar «{{name}}»?"
+    },
+    "retire": "Retirar",
+    "retireAsk": {
+      "message": "Ya no se podrá habilitar a más empresas. Las que lo tienen lo conservan.",
+      "title": "¿Retirar «{{name}}»?"
+    },
+    "retired": "Diseño retirado",
+    "sample": {
+      "long": "Muchos productos",
+      "normal": "Venta normal",
+      "note": "Nota de crédito",
+      "pending": "En proceso",
+      "voided": "Anulada"
+    },
+    "sampleLabel": "Venta de ejemplo",
+    "save": "Guardar borrador",
+    "saved": "Borrador guardado",
+    "sectionHint": "Los que la empresa puede usar. Los cambios aplican a las facturas nuevas: las ya emitidas conservan el suyo.",
+    "see": "Ver",
+    "seeName": "Ver {{name}}",
+    "standardHint": "El ticket de siempre. Lo tienen todas las empresas y no se edita: duplícalo para partir de él.",
+    "status": {
+      "draft": "Borrador",
+      "retired": "Retirado"
+    },
+    "subtitle": "Cómo se ven las facturas impresas, en PDF y por correo. A cada empresa se le habilitan los suyos en su ficha.",
+    "title": "Diseños de factura",
+    "usedIn": "Lo usa en {{areas}}",
+    "version": "Publicado · versión {{n}}",
+    "void": {
+      "angle": "Giro: {{n}}°",
+      "fixed": "En su lugar, bajo el encabezado",
+      "frame": "Marco",
+      "free": "Donde yo lo ponga",
+      "handle": "Aviso «ANULADA»: arrástralo o muévelo con las flechas",
+      "size": "Tamaño: {{n}} % del ancho",
+      "title": "Aviso «ANULADA»",
+      "where": "Dónde va",
+      "whereHint": "Arrástralo en la factura. Va encima de lo demás: cuida que no tape datos."
+    }
+  },
+  "est": {
+    "title": "Establecimientos ante la SAT",
+    "hint": "Los locales que están en su RTU. En producción, cada sucursal factura con el suyo.",
+    "add": "Agregar",
+    "addTitle": "Agregar establecimiento",
+    "editTitle": "Editar establecimiento",
+    "editName": "Editar {{name}}",
+    "intro": "Cópialos de su RTU. Aplican a las facturas nuevas: las ya emitidas no cambian.",
+    "phone": "Teléfono (opcional)",
+    "saved": "Establecimiento guardado",
+    "empty": "Todavía no hay ninguno: todas facturan con el de Certificador FEL.",
+    "incomplete": "Faltan datos",
+    "branches": "Sucursales",
+    "branchesHint": "Su administrador las crea en el ERP y les elige el establecimiento en Mantenimientos → Administración.",
+    "billsWith": "Factura con",
+    "fallback": "El de Certificador FEL"
   }
 }

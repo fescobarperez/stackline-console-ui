@@ -279,7 +279,7 @@
     "invited": "Invitation pending",
     "lastSeen": "Last sign-in {{when}}",
     "locations": "Establishments and branches",
-    "locationsHint": "The company administrator manages them from the app.",
+    "locationsHint": "Its premises registered with SAT and which one each branch invoices with.",
     "newLink": "New link",
     "newLinkDesc": "The previous link no longer works. This one is shown only once.",
     "newLinkTitle": "New activation link",
@@ -330,6 +330,7 @@
   "nav": {
     "bitacora": "Audit log",
     "certificadores": "FEL certifiers",
+    "disenos": "Invoice designs",
     "empresas": "Companies",
     "ia": "Models and agents",
     "planes": "Plans and modules",
@@ -1011,5 +1012,158 @@
     "config": "VITE_META_APP_ID or VITE_META_CONFIG_ID is missing",
     "cancelled": "Sign-up cancelled",
     "noNumber": "Meta did not return the registered number"
+  },
+  "inv": {
+    "allCompanies": "All companies",
+    "always": "Always printed, cannot be removed",
+    "alwaysOn": "Always available",
+    "anyCompany": "Any company",
+    "area": {
+      "pos": "Point of sale",
+      "proyectos": "Projects",
+      "salud": "Health"
+    },
+    "base": {
+      "band": "With a color band",
+      "classic": "Classic",
+      "modern": "Modern"
+    },
+    "baseLabel": "Layout",
+    "carries": "What it shows",
+    "changed": "Unpublished changes",
+    "color": "Color",
+    "companiesN": "{{count}} companies",
+    "companiesN_one": "{{count}} company",
+    "delete": "Delete",
+    "deleteAsk": {
+      "message": "It was never published, so no invoice uses it. This cannot be undone.",
+      "title": "Delete “{{name}}”?"
+    },
+    "deleted": "Draft deleted",
+    "disabled": "Design removed",
+    "duplicate": "Duplicate",
+    "duplicated": "Copy created",
+    "editorHint": "Publishing creates a new version for new invoices: those already issued do not change.",
+    "enabled": "Design enabled",
+    "enabledOf": "{{n}} of {{total}} enabled",
+    "exclusiveHint": "Custom-made: it cannot be enabled for another company.",
+    "filter": {
+      "all": "All",
+      "exclusive": "Custom-made",
+      "retired": "Retired"
+    },
+    "filterBy": "Filter designs",
+    "filterEmpty": "No designs match that filter.",
+    "fiscal": {
+      "certifier": "Certifier, date and tax phrases",
+      "client": "Client and NIT",
+      "document": "Type, series, number and authorization",
+      "issuer": "Issuer, NIT and address",
+      "notices": "Voided, test or in-process notice",
+      "totals": "Total and VAT"
+    },
+    "forWhom": "For",
+    "leave": {
+      "cancel": "Keep editing",
+      "confirm": "Leave",
+      "message": "The changes to this design will be lost.",
+      "title": "Leave without saving?"
+    },
+    "name": "Name",
+    "new": "New design",
+    "notFound": "That design no longer exists.",
+    "onlyFor": "{{name}} only",
+    "onlyStandard": "There are no other published designs yet. They are created in Invoice designs.",
+    "onlyThis": "This company only",
+    "opt": {
+      "cashier": "Who served",
+      "companyColor": "Use the company color",
+      "companyColorHint": "The one above is used when it has none, and in this preview.",
+      "discountColumn": "Discount column",
+      "discountColumnHint": "Without it, the discount is shown under the product.",
+      "logo": "Company logo",
+      "payment": "Payment method",
+      "productCode": "Product code",
+      "signature": "Signature line",
+      "signatureHint": "Credit sales from the register always have it.",
+      "voidReason": "Reason for voiding",
+      "voidReasonHint": "Without it, a voided invoice only says “ANULADA”."
+    },
+    "paper": {
+      "half_letter": "Half letter",
+      "letter": "Letter",
+      "roll_80": "80 mm roll"
+    },
+    "paperLabel": "Paper",
+    "pickColor": "Pick a color",
+    "preview": "Preview",
+    "publish": "Publish",
+    "publishAsk": {
+      "message": "{{count}} companies have it enabled: their new invoices will look like this. Those already issued do not change.",
+      "message_one": "{{count}} company has it enabled: its new invoices will look like this. Those already issued do not change.",
+      "title": "Publish “{{name}}”?"
+    },
+    "published": "Design published",
+    "remove": "Remove",
+    "removeAsk": {
+      "message": "It is used in {{areas}}. New invoices there will go back to the standard roll; those already issued do not change.",
+      "title": "Remove “{{name}}”?"
+    },
+    "retire": "Retire",
+    "retireAsk": {
+      "message": "It can no longer be enabled for more companies. Those that have it keep it.",
+      "title": "Retire “{{name}}”?"
+    },
+    "retired": "Design retired",
+    "sample": {
+      "long": "Many products",
+      "normal": "Regular sale",
+      "note": "Credit note",
+      "pending": "In process",
+      "voided": "Voided"
+    },
+    "sampleLabel": "Sample sale",
+    "save": "Save draft",
+    "saved": "Draft saved",
+    "sectionHint": "The ones the company can use. Changes apply to new invoices: those already issued keep theirs.",
+    "see": "View",
+    "seeName": "View {{name}}",
+    "standardHint": "The usual receipt. Every company has it and it cannot be edited: duplicate it to start from it.",
+    "status": {
+      "draft": "Draft",
+      "retired": "Retired"
+    },
+    "subtitle": "How invoices look when printed, as PDF and by email. Each company gets its own from its page.",
+    "title": "Invoice designs",
+    "usedIn": "Used in {{areas}}",
+    "version": "Published · version {{n}}",
+    "void": {
+      "angle": "Rotation: {{n}}°",
+      "fixed": "In its place, under the header",
+      "frame": "Frame",
+      "free": "Where I put it",
+      "handle": "“ANULADA” notice: drag it or move it with the arrow keys",
+      "size": "Size: {{n}}% of the width",
+      "title": "“ANULADA” (voided) notice",
+      "where": "Where it goes",
+      "whereHint": "Drag it on the invoice. It sits on top of everything else, so make sure it doesn’t cover any details."
+    }
+  },
+  "est": {
+    "title": "Establishments registered with SAT",
+    "hint": "The premises listed in its RTU. In production, each branch invoices with its own.",
+    "add": "Add",
+    "addTitle": "Add establishment",
+    "editTitle": "Edit establishment",
+    "editName": "Edit {{name}}",
+    "intro": "Copy them from its RTU. They apply to new invoices: the ones already issued do not change.",
+    "phone": "Phone (optional)",
+    "saved": "Establishment saved",
+    "empty": "There are none yet: every branch invoices with the one in FEL certifier.",
+    "incomplete": "Missing details",
+    "branches": "Branches",
+    "branchesHint": "Its administrator creates them in the ERP and picks their establishment in Maintenance → Administration.",
+    "billsWith": "Invoices with",
+    "fallback": "The one in FEL certifier"
   }
 }

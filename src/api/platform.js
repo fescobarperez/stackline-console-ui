@@ -40,6 +40,8 @@ const empresaDetalle = (c) => ({
 export const getCompany = (id) => api.get(`${P}/companies/${id}`).then(empresaDetalle);
 export const createCompany = (payload) => api.post(`${P}/companies`, payload);
 export const updateCompany = (id, changes) => api.patch(`${P}/companies/${id}`, changes);
+export const createEstablishment = (companyId, e) => api.post(`${P}/companies/${companyId}/establishments`, e);
+export const updateEstablishment = (companyId, id, e) => api.put(`${P}/companies/${companyId}/establishments/${id}`, e);
 export const changeStatus = (id, status, reason) => api.post(`${P}/companies/${id}/status`, { status, reason });
 export const renewInvitation = (companyId, userId) =>
   api.post(`${P}/companies/${companyId}/admins/${userId}/invitation`, {});
@@ -100,6 +102,25 @@ export const saveCompanyFel = (companyId, fel) => api.put(`${P}/companies/${comp
 export const testCompanyFel = (companyId) => api.post(`${P}/companies/${companyId}/fel/test`, {});
 export const canManageFel = (op) => op?.role === 'owner';
 export const canTestFel = (op) => op?.role === 'owner' || op?.role === 'support';
+
+// ── Diseños de factura ──
+export const getInvoiceDesigns = () => api.get(`${P}/invoice-designs`)
+  .then((c) => ({ designs: lista(c.designs), bases: mapa(c.bases) }));
+export const createInvoiceDesign = (d) => api.post(`${P}/invoice-designs`, d);
+export const saveInvoiceDesign = (id, d) => api.put(`${P}/invoice-designs/${id}`, d);
+/** `action`: 'duplicate', 'publish' o 'retire'. Devuelve el diseño que quedó. */
+export const invoiceDesignAction = (id, action) => api.post(`${P}/invoice-designs/${id}/${action}`, {});
+export const deleteInvoiceDesign = (id) => api.del(`${P}/invoice-designs/${id}`);
+/** La página de la factura con ese diseño y una venta de ejemplo; no guarda nada. */
+export const previewInvoiceDesign = (style, sample = 'normal') =>
+  api.post(`${P}/invoice-designs/preview`, { style, sample }).then((r) => r.html);
+const disenosDeEmpresa = (c) => lista(c.designs).map((d) => ({ ...d, areas: lista(d.areas) }));
+export const getCompanyInvoiceDesigns = (companyId) =>
+  api.get(`${P}/companies/${companyId}/invoice-designs`).then(disenosDeEmpresa);
+/** Quitar uno que la empresa usa pide `confirm`. */
+export const enableCompanyInvoiceDesign = (companyId, designId, enabled, confirm = false) =>
+  api.put(`${P}/companies/${companyId}/invoice-designs/${designId}`, { enabled, confirm }).then(disenosDeEmpresa);
+export const canManageDesigns = (op) => op?.role === 'owner';
 
 // ── Uso y costos ──
 const mes = (month) => (month ? `?month=${encodeURIComponent(month)}` : '');

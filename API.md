@@ -4,7 +4,7 @@ La implementa **stack-line-services** bajo `/api/platform/*`. Esta consola es
 su único cliente: cualquier cambio aquí se refleja en los dos lados.
 
 Estado del backend: **operadores, empresas, planes/módulos, certificadores FEL,
-IA global (proveedores, modelos, identidad de Tino, tipos de agente) y agentes
+diseños de factura, IA global (proveedores, modelos, identidad de Tino, tipos de agente) y agentes
 de cada empresa implementados**. Uso y costos está definido pero sin implementar; la
 consola lo tiene apagado (`src/lib/features.js`).
 `usage.aiMessagesThisMonth` llega `null` y el límite de mensajes de IA aún no
@@ -97,7 +97,8 @@ letras, números y guiones; 3 a 20 caracteres.
   "id": 12, "code": "MADERAVIVA", "name": "Madera Viva", "nit": "1234567-8",
   "status": "active", "plan": { "id": 2, "code": "comercial", "name": "Comercial" }, "baseCurrency": "GTQ",
   "createdAt": "…", "lastActivityAt": "…",
-  "establishments": [{ "id": 3, "satCode": 1, "commercialName": "Madera Viva", "address": "…", "phone": "…" }],
+  "establishments": [{ "id": 3, "satCode": 1, "commercialName": "Madera Viva", "address": "…", "phone": "…",
+                      "postalCode": "01010", "municipality": "Guatemala", "department": "Guatemala" }],
   "branches": [{ "id": 5, "name": "Central", "address": "…", "establishmentId": 3, "status": "active" }],
   "admins": [{ "id": 40, "name": "Ana López", "email": "…", "status": "active", "lastSeenAt": "…" }],
   "statusHistory": [{ "status": "active", "reason": "Alta", "by": "Fernando Escobar", "at": "…" }]
@@ -141,6 +142,23 @@ activa. Lo hace en la app (maya-ui, `/activar?t=…`), sin sesión:
 ### `PATCH /api/platform/companies/{id}` (solo `owner`)
 Cualquier subconjunto de `{ name, nit, baseCurrency }`. El código no cambia.
 → `200` el detalle actualizado.
+
+### `POST /api/platform/companies/{id}/establishments` (solo `owner`)
+### `PUT /api/platform/companies/{id}/establishments/{establishmentId}` (solo `owner`)
+Los locales de la empresa ante la SAT, como están en su RTU.
+```json
+{ "satCode": 2, "commercialName": "Madera Viva Zona 10", "address": "…", "postalCode": "01010",
+  "municipality": "Guatemala", "department": "Guatemala", "phone": "…" }
+```
+→ `201` / `200` el establecimiento guardado, con la forma del detalle. El `PUT`
+lo manda completo. Todo es obligatorio salvo `phone`: con esos datos sale la
+factura (`400 VALIDATION` por campo). `satCode`: de 1 a 9999, uno por empresa
+(`409 SAT_CODE_TAKEN` en `satCode`). `postalCode`: cinco dígitos.
+
+En producción cada sucursal certifica con el suyo; la que no tenga, con el de su
+certificador (`GET …/fel`, `issuer`). En pruebas todas usan ese último. Cuál le
+toca a cada sucursal se elige en el ERP, en Mantenimientos → Administración. Cambiarlo
+no toca las facturas ya emitidas.
 
 ### `POST /api/platform/companies/{id}/status` (`owner`, `support`)
 ```json
@@ -404,6 +422,109 @@ Con facturas por certificar no se cambia de certificador ni de ambiente
 Autentica con lo guardado, sin certificar nada. Siempre `200`:
 `{ "ok": true, "message": "Conexión correcta con Digifact (pruebas).", "issuerName": "…" }`.
 `issuerName`: el nombre que la SAT tiene para el NIT de la cuenta, o `null`.
+
+## Diseños de factura
+
+Con qué diseño salen las facturas que se imprimen, se descargan y se envían. El
+catálogo es global (`invoice_designs`), a cada empresa se le habilitan los que
+puede usar y ella elige uno por área en su ERP.
+
+Un diseño es un **papel**, una **base** (la estructura, programada en el ERP) y
+**opciones**. Lo fiscal —emisor, cliente, documento, totales, certificación y
+avisos de anulada, de prueba o en proceso— no es una opción: lo llevan todos.
+
+**Versiones.** Lo que se guarda es un borrador; publicar crea una versión, que ya
+no cambia. Cada factura se queda con la versión con que se emitió: publicar otra,
+retirar el diseño o quitárselo a la empresa solo afecta a las facturas nuevas.
+
+**«Rollo estándar»** (`standard`) es el ticket de siempre: lo tienen todas las
+empresas y no se edita, se retira ni se quita. Sí se duplica.
+
+Roles: `owner` cambia; todos leen y ven la vista previa.
+
+#### `GET /api/platform/invoice-designs`
+```json
+{
+  "designs": [{
+    "id": 5, "name": "Carta con franja", "status": "published", "standard": false,
+    "company": null,
+    "style": { "paper": "letter", "base": "band", "options": { "color": "#1d6b57", "companyColor": false,
+              "logo": true, "productCode": false, "discountColumn": true, "payment": true,
+              "cashier": true, "signature": true, "hideVoidReason": false, "voidFrame": true,
+              "voidMark": { "x": 50, "y": 45.5, "size": 40, "angle": -20 } } },
+    "version": 2, "changed": false, "companiesCount": 2,
+    "updatedBy": "Ana López", "updatedAt": "2026-12-29T18:00:00Z",
+    "html": "<!DOCTYPE html>…"
+  }],
+  "bases": { "roll_80": ["classic", "modern"], "half_letter": ["classic", "modern", "band"], "letter": ["classic", "modern", "band"] }
+}
+```
+Primero el estándar y luego por nombre. `status`: `draft` | `published` | `retired`.
+`company` `{ id, name }`: es de esa empresa y no se puede habilitar a otra; `null`,
+de cualquiera. `style`: lo último guardado. `version`: la última publicada, `null` si
+nunca. `changed`: `style` tiene cambios sin publicar. `companiesCount`: cuántas lo
+tienen habilitado (0 en el estándar, que es de todas). `html`: `style` dibujado con
+una venta de ejemplo, una página completa. `bases`: las que hay para cada papel.
+
+`options`: `color` (`#rrggbb`) con `companyColor` usa el color de la marca de la
+empresa y `color` solo si no tiene; `signature` agrega la línea de firma siempre
+(las ventas al crédito la llevan aunque esté apagado); `hideVoidReason` quita el
+motivo de una anulada, que siempre dice «ANULADA». En el rollo no se usan
+`color`, `companyColor` ni `discountColumn`: el descuento va bajo el producto.
+
+`voidFrame`: «ANULADA» con marco o sin él; `null` o ausente, como el papel (en una
+hoja sí, en un rollo no). `voidMark`: dónde va; `null` o ausente, en su lugar, bajo
+el encabezado. `x` y `y` son el centro de la palabra y `size` su ancho, en
+porcentaje de lo que se imprime del papel (sin márgenes; en el rollo, del largo de
+la venta; en una hoja, de la primera). `angle`: grados a favor del reloj, de -180 a
+180. No baja de 28 mm de ancho, y si no cabe se encoge o se corre: siempre sale
+entera. En `html` va en `.sello[data-mark="x,y,size,angle"]`; en su lugar, en
+`.aviso` (rollo) o `.anulada` (hojas).
+
+#### `GET /api/platform/invoice-designs/{id}`
+Uno solo, con la misma forma.
+
+#### `POST /api/platform/invoice-designs` (solo `owner`)
+`{ "name", "companyId", "style" }` → `201`, en `draft`. `companyId` `null`: para
+cualquier empresa. Nombre repetido → `409 DESIGN_TAKEN`; papel, base u opciones que
+no existen → `400`.
+
+#### `PUT /api/platform/invoice-designs/{id}` (solo `owner`)
+El mismo cuerpo, completo. No publica. Hacerlo de una empresa cuando otra ya lo
+tiene → `409 DESIGN_IN_USE`. El estándar → `409 STANDARD_DESIGN`.
+
+#### `POST /api/platform/invoice-designs/{id}/duplicate · /publish · /retire` (solo `owner`)
+- `duplicate` → `201`, un borrador igual que se llama «Copia de …».
+- `publish` crea la versión siguiente, o ninguna si no hay cambios. También vuelve a
+  ofrecer uno retirado.
+- `retire`: ya no se habilita a más empresas; quien lo tiene lo conserva.
+
+#### `DELETE /api/platform/invoice-designs/{id}` (solo `owner`)
+Solo un borrador que nunca se publicó → `204`. Publicado → `409 DESIGN_PUBLISHED`.
+
+#### `POST /api/platform/invoice-designs/preview`
+`{ "style": { … }, "sample": "normal" }` → `{ "html": "<!DOCTYPE html>…" }`. No guarda
+nada. `sample`: `normal` | `long` (muchos productos) | `note` (nota de crédito) |
+`voided` | `pending` (en proceso de certificación).
+
+#### `GET /api/platform/companies/{id}/invoice-designs`
+```json
+{
+  "companyId": 2,
+  "designs": [{ "id": 5, "name": "Carta con franja", "status": "published", "standard": false,
+                "exclusive": false, "style": { "…": "…" }, "version": 2, "enabled": true, "areas": ["proyectos"] }]
+}
+```
+Los publicados que se le pueden habilitar y los que ya tiene, aunque se hayan
+retirado. Sin borradores ni los que son de otra empresa. `style` es el de la versión
+publicada. `areas`: dónde lo usa hoy (`pos` | `salud` | `proyectos`).
+
+#### `PUT /api/platform/companies/{id}/invoice-designs/{designId}` (solo `owner`)
+`{ "enabled": false, "confirm": false }` → el mismo objeto que el `GET`. Quitar uno
+que usa en alguna área pide `confirm: true`; sin él → `409 DESIGN_IN_USE` y el
+mensaje dice cuáles. Al confirmar, esas áreas vuelven al estándar en las facturas
+nuevas. Habilitar un borrador, uno retirado o el de otra empresa →
+`409 DESIGN_NOT_AVAILABLE`. El estándar → `409 STANDARD_DESIGN`.
 
 ## Uso y costos
 

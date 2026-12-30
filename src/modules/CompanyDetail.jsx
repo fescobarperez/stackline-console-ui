@@ -12,7 +12,9 @@ import StatusBadge, { useStatusLabel } from '../components/StatusBadge.jsx';
 import StatusDialog from '../components/StatusDialog.jsx';
 import EditCompanyDialog from '../components/EditCompanyDialog.jsx';
 import CompanySubscription from '../components/CompanySubscription.jsx';
+import CompanyEstablishments from '../components/CompanyEstablishments.jsx';
 import CompanyFel from '../components/CompanyFel.jsx';
+import CompanyInvoiceDesigns from '../components/CompanyInvoiceDesigns.jsx';
 import CompanyPermissions from '../components/CompanyPermissions.jsx';
 import CompanyUsage from '../components/CompanyUsage.jsx';
 import CompanyAgents from '../components/CompanyAgents.jsx';
@@ -88,8 +90,6 @@ export default function CompanyDetail({ session }) {
     } catch (e) { toast(e.message, 'danger'); }
   };
 
-  const est = (eid) => c.establishments.find((e) => e.id === eid);
-
   return (
     <div className="page" style={{ maxWidth: 1040 }}>
       <button type="button" className="back-link" onClick={() => navigate('/empresas')}>
@@ -136,6 +136,11 @@ export default function CompanyDetail({ session }) {
         <CompanyFel company={c} operator={op} />
       </Section>
 
+      <Section title={t('inv.title', 'Diseños de factura')}
+        description={t('inv.sectionHint', 'Los que la empresa puede usar. Los cambios aplican a las facturas nuevas: las ya emitidas conservan el suyo.')}>
+        <CompanyInvoiceDesigns company={c} operator={op} />
+      </Section>
+
       <Section title={t('perm.title', 'Permisos del rol')}
         description={t('perm.hint', 'Si el ERP solo anota o también rechaza lo que el rol de cada usuario no permite. Revisa las negaciones antes de pasar a Aplicar.')}>
         <CompanyPermissions company={c} operator={op} />
@@ -162,25 +167,8 @@ export default function CompanyDetail({ session }) {
       )}
 
       <Section title={t('detail.locations', 'Establecimientos y sucursales')}
-        description={t('detail.locationsHint', 'El administrador de la empresa los gestiona desde la app.')}>
-        <table className="data-table tbl-stack">
-          <thead><tr>
-            <th>{t('detail.branch', 'Sucursal')}</th>
-            <th>{t('create.establishment', 'Establecimiento SAT')}</th>
-            <th>{t('create.address', 'Dirección')}</th>
-            <th>{t('companies.status', 'Estado')}</th>
-          </tr></thead>
-          <tbody>
-            {c.branches.map((b) => (
-              <tr key={b.id}>
-                <td className="stack-title">{b.name}</td>
-                <td>{est(b.establishmentId) ? `#${est(b.establishmentId).satCode} · ${est(b.establishmentId).commercialName}` : '—'}</td>
-                <td>{b.address || est(b.establishmentId)?.address || '—'}</td>
-                <td>{b.status === 'active' ? t('status.active', 'Activa') : b.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        description={t('detail.locationsHint', 'Sus locales ante la SAT y con cuál factura cada sucursal.')}>
+        <CompanyEstablishments company={c} operator={op} onChanged={cargar} />
       </Section>
 
       <Section title={t('detail.admins', 'Administradores')}

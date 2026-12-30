@@ -210,6 +210,9 @@
 .switch.switch-row.fel-certify { margin: 0 0 16px; }
 .form-grid > .switch.switch-row { margin-top: 0; }
 .fel-sat-name { margin-top: -6px; }
+.est-actions { text-align: right; }
+.est-intro { margin: 0 0 16px; }
+.subsection.est-branches { margin-top: 24px; }
 .cfg-note.fel-live { align-items: flex-start; margin: 16px 0 0; cursor: pointer; }
 .fel-live input { flex: none; margin-top: 2px; accent-color: var(--md-sys-color-primary); }
 /* Permisos del rol (ficha de empresa) */
@@ -435,3 +438,66 @@
 .wa-found .icon { color: var(--md-sys-color-primary); flex: none; margin-top: 2px; }
 .wa-found.is-busy .icon { color: var(--md-sys-color-error); }
 .wa-found-number { font: 500 16px/24px var(--font-mono); }
+
+/* ── Diseños de factura (catálogo, editor y ficha de empresa) ── */
+.design-filters { margin-bottom: 16px; }
+.design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.design-card { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.design-card:hover { border-color: var(--md-sys-color-outline); }
+.design-card-info { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 16px; }
+/* El nombre es el botón y cubre toda la tarjeta. */
+.design-card-open { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.design-card-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-lg); }
+.design-card-open:focus-visible { outline: none; }
+.design-card-open:focus-visible::after { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+
+/* La factura siempre es papel blanco, también con la consola en oscuro. */
+.invoice-paper { width: 100%; display: flex; justify-content: center; }
+.invoice-sheet { position: relative; flex: none; align-self: flex-start; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 22%); }
+.invoice-sheet-page { width: 100%; height: 100%; overflow: hidden; }
+.invoice-sheet iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }
+.design-card-paper { height: 210px; padding: 16px 16px 0; overflow: hidden; background: var(--md-sys-color-surface-container); }
+.invoice-paper.thumb iframe { pointer-events: none; }
+/* Lo que mueve «ANULADA». Va sobre papel blanco: su color no cambia con el tema. */
+.invoice-stamp { --asa: #0b57d0; position: absolute; box-sizing: border-box; cursor: grab; touch-action: none; user-select: none; outline: 1px dashed var(--asa); outline-offset: 3px; }
+.invoice-stamp:hover { background: rgb(11 87 208 / 6%); }
+.invoice-stamp:focus-visible { outline: 2px solid var(--asa); }
+.invoice-stamp.moving { cursor: grabbing; }
+.invoice-stamp svg { display: block; width: 100%; height: 100%; fill: #b3261e; font: 700 10px Helvetica, Arial, sans-serif; }
+.invoice-stamp-corner, .invoice-stamp-turn { position: absolute; width: 11px; height: 11px; box-sizing: border-box; background: #fff; border: 2px solid var(--asa); }
+/* Se toman con el dedo: el blanco es más grande que el dibujo. */
+.invoice-stamp-corner::after, .invoice-stamp-turn::after { content: ""; position: absolute; inset: -9px; }
+.invoice-stamp-corner.nw { left: -9px; top: -9px; cursor: nwse-resize; }
+.invoice-stamp-corner.ne { right: -9px; top: -9px; cursor: nesw-resize; }
+.invoice-stamp-corner.sw { left: -9px; bottom: -9px; cursor: nesw-resize; }
+.invoice-stamp-corner.se { right: -9px; bottom: -9px; cursor: nwse-resize; }
+.invoice-stamp-turn { left: calc(50% - 5.5px); top: -30px; border-radius: 50%; cursor: crosshair; }
+.invoice-stamp-turn::before { content: ""; position: absolute; left: 50%; top: 9px; height: 17px; border-left: 1px solid var(--asa); }
+.design-range { width: 100%; accent-color: var(--md-sys-color-primary); }
+.design-desk { padding: 16px; border-radius: var(--shape-md, 12px); background: var(--md-sys-color-surface-container); }
+
+.design-editor { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.design-form { display: flex; flex-direction: column; gap: 14px; }
+.design-form .switch.switch-row { margin-top: 0; }
+.design-form-title { margin-top: 6px; }
+.design-fiscal { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.design-fiscal li { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 400 14px/20px var(--font-sans); }
+.design-stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: 16px; }
+
+.design-count { margin: 0 0 12px; }
+.design-list { list-style: none; margin: 0; padding: 0; }
+.design-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.design-list li:first-child { border-top: 0; padding-top: 0; }
+.design-list .switch.switch-row { flex: 1 1 220px; min-width: 0; margin-top: 0; }
+/* El que no se puede cambiar sigue legible: solo se atenúa el riel. */
+.design-list .switch:has(.switch-input:disabled) { opacity: 1; }
+.design-list .switch-input:disabled + .switch-track { opacity: .5; }
+@media (max-width: 1024px) {
+  .design-editor { grid-template-columns: 250px minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 599px) {
+  .design-editor { grid-template-columns: minmax(0, 1fr); }
+  .design-stage { position: static; order: -1; }
+  .design-grid { grid-template-columns: minmax(0, 1fr); }
+  .design-desk { padding: 8px; }
+}
